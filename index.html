@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veridica — Medical Strategy &amp; Compliance-Native AI</title>
+  <meta name="description" content="Veridica — medical strategy, HEOR/RWE, and compliance-native AI governance. Built on public-domain FDA data only, zero PHI." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: { DEFAULT: '#0f172a', soft: '#334155', faint: '#64748b' },
+            teal: { DEFAULT: '#0d9488', dark: '#0f766e', wash: '#f0fdfa' },
+            line: '#e2e8f0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background: #ffffff; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
+    .eyebrow { letter-spacing: .14em; text-transform: uppercase; font-size: .72rem; font-weight: 600; }
+    .num { flex:none; width:2rem; height:2rem; border-radius:9999px; display:grid; place-items:center; font-weight:800; font-size:.85rem; }
+
+    /* --- cartoon explainer --- */
+    .v-stage { display:grid; grid-template-columns:1fr auto 1.2fr auto 1fr; align-items:stretch; gap:0; }
+    @media (max-width:880px){ .v-stage{ grid-template-columns:1fr; gap:1rem; } }
+    .v-card { border:1px solid #e2e8f0; border-radius:1rem; background:#fff; padding:1.1rem 1.2rem; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+    .v-label { font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#64748b; }
+    .v-claim-text { margin-top:.45rem; font-weight:600; color:#0f172a; opacity:0; transform:translateY(8px); transition:opacity .5s ease, transform .5s ease; }
+    .v-claim.show .v-claim-text { opacity:1; transform:none; }
+    .v-conn { position:relative; display:flex; align-items:center; justify-content:center; min-width:52px; color:#cbd5e1; }
+    @media (max-width:880px){ .v-conn{ transform:rotate(90deg); min-height:26px; } }
+    .v-conn svg { width:40px; height:16px; }
+    .v-dot { position:absolute; top:50%; left:4px; width:9px; height:9px; border-radius:50%; background:#0d9488; transform:translateY(-50%); opacity:0; }
+    .v-conn.go .v-dot { animation:vdot .95s ease forwards; }
+    @keyframes vdot { 0%{ left:4px; opacity:1; } 90%{ opacity:1; } 100%{ left:calc(100% - 9px); opacity:0; } }
+    .v-checks { list-style:none; margin:.5rem 0 0; padding:0; display:flex; flex-direction:column; gap:.55rem; }
+    .v-check { display:flex; align-items:flex-start; gap:.55rem; font-size:.86rem; color:#64748b; opacity:.4; transition:opacity .3s ease, color .3s ease; }
+    .v-check .v-ic { flex:none; width:19px; height:19px; margin-top:1px; border-radius:50%; border:2px solid #cbd5e1; display:grid; place-items:center; font-size:.72rem; font-weight:800; color:#fff; background:transparent; transition:all .3s ease; }
+    .v-check .v-note { display:block; font-size:.72rem; color:#94a3b8; }
+    .v-check.ok { opacity:1; color:#0f172a; }
+    .v-check.ok .v-ic { background:#0d9488; border-color:#0d9488; }
+    .v-check.flag { opacity:1; color:#b91c1c; }
+    .v-check.flag .v-ic { background:#dc2626; border-color:#dc2626; }
+    .v-check.skip { opacity:.65; }
+    .v-verdict { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+    .v-stamp { margin-top:.4rem; border:3px solid #cbd5e1; border-radius:.75rem; padding:.45rem 1.1rem; font-weight:900; letter-spacing:.04em; font-size:1.25rem; color:#94a3b8; opacity:0; transform:scale(1.6) rotate(-6deg); }
+    .v-verdict.show .v-stamp { animation:vstamp .5s cubic-bezier(.2,1.5,.4,1) forwards; }
+    @keyframes vstamp { 0%{ opacity:0; transform:scale(1.6) rotate(-6deg); } 60%{ opacity:1; transform:scale(.9) rotate(-6deg); } 100%{ opacity:1; transform:scale(1) rotate(-6deg); } }
+    .v-stamp.pass { color:#0f766e; border-color:#0d9488; }
+    .v-stamp.fail { color:#dc2626; border-color:#dc2626; }
+    .v-sub { margin-top:.55rem; font-size:.75rem; color:#64748b; min-height:1.1rem; max-width:14rem; }
+    .v-controls { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.35rem; align-items:center; }
+    .v-btn { border:1px solid #e2e8f0; border-radius:.6rem; padding:.5rem .9rem; font-size:.8rem; font-weight:600; color:#334155; background:#fff; cursor:pointer; transition:all .2s ease; }
+    .v-btn:hover { border-color:#94a3b8; }
+    .v-btn.active { border-color:#0d9488; color:#0f766e; background:#f0fdfa; }
+    @media (prefers-reduced-motion: reduce){
+      .v-claim-text, .v-check, .v-stamp { transition:none !important; animation:none !important; opacity:1 !important; transform:none !important; }
+      .v-conn.go .v-dot { animation:none; opacity:0; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-line bg-white/80 backdrop-blur sticky top-0 z-20">
+    <div class="wrap flex items-center justify-between h-16">
+      <span class="font-bold tracking-tight text-ink text-lg">Verid<span class="text-teal">ica</span></span>
+      <nav class="hidden sm:flex gap-7 text-sm font-medium text-ink-soft">
+        <a href="#about" class="hover:text-teal transition">About</a>
+        <a href="#demo" class="hover:text-teal transition">See it work</a>
+        <a href="#strategy" class="hover:text-teal transition">Strategy</a>
+        <a href="#contact" class="hover:text-teal transition">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="wrap pt-20 pb-16 sm:pt-28 sm:pb-20">
+    <p class="eyebrow text-teal mb-4">MLR claim checks &nbsp;·&nbsp; grounded in the FDA label</p>
+    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-ink leading-[1.05] max-w-4xl">
+      Catch unsupported and off-label drug claims <span class="text-teal">before they ship</span>.
+    </h1>
+    <p class="mt-6 text-lg sm:text-xl text-ink-soft max-w-2xl leading-relaxed">
+      Every promotional or AI-generated claim about a drug has to match its FDA label &mdash; and that
+      review is still manual and slow while AI now drafts claims faster than anyone can check them.
+      Veridica reads a claim, checks it against the label, and returns
+      <span class="font-semibold text-teal-dark">PASS</span>,
+      <span class="font-semibold text-ink">NEEDS-REVIEW</span>, or
+      <span class="font-semibold text-red-600">AUTO-FAIL</span> &mdash; each with the exact page,
+      section, and word-for-word quote behind it.
+    </p>
+  </section>
+
+  <!-- Compliance banner -->
+  <div class="border-y border-line bg-teal-wash">
+    <div class="wrap py-4 flex items-start gap-3 text-sm text-ink-soft">
+      <span aria-hidden="true" class="mt-0.5 text-teal">&#9873;</span>
+      <p><span class="font-semibold text-ink">Independent strategic portfolio.</span>
+        Public-domain regulatory and clinical data only &mdash; zero PHI, no proprietary information.</p>
+    </div>
+  </div>
+
+  <!-- About -->
+  <section id="about" class="wrap py-20">
+    <h2 class="text-sm eyebrow text-faint mb-2">About</h2>
+    <div class="grid md:grid-cols-2 gap-10 items-start">
+      <div class="space-y-3 text-ink-soft leading-relaxed">
+        <p class="eyebrow text-teal mb-1">Why this exists</p>
+        <p>
+          Most AI tools in pharma <em>generate</em> content faster. Almost none <em>check</em> it. The
+          claim that a drug works in a group it was never approved for, or at a dose that isn't on the
+          label, is the kind of error that has to be caught before it reaches a clinician or a payer.
+          This is a small, auditable version of that checking layer: it shows its work &mdash; page,
+          section, verbatim quote &mdash; or it fails the claim.
+        </p>
+      </div>
+      <div class="space-y-3 text-ink-soft leading-relaxed">
+        <p class="eyebrow text-teal mb-1">Who builds it</p>
+        <p>
+          Built by a PharmD working in pharma Medical Affairs, with hands-on experience in scientific
+          content and MLR/MRC review, focused on grounded, zero-PHI tools that answer from the source
+          document, not a model's guess.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cartoon explainer -->
+  <section id="demo" class="border-y border-line bg-slate-50">
+    <div class="wrap py-20">
+      <h2 class="text-sm eyebrow text-faint mb-2">See it work</h2>
+      <p class="text-2xl sm:text-3xl font-bold tracking-tight text-ink mb-3 max-w-3xl">How a claim gets checked &mdash; in about eight seconds.</p>
+      <p class="text-ink-soft max-w-2xl mb-8 leading-relaxed">A plain-language walkthrough for anyone, no code required: a draft claim goes in, Veridica runs its checks, and a clear verdict comes out.</p>
+
+      <div class="v-stage">
+        <div class="v-card v-claim" id="v-claim">
+          <span class="v-label">Draft claim</span>
+          <p class="v-claim-text" id="v-claim-text"></p>
+        </div>
+        <div class="v-conn" id="v-conn1"><div class="v-dot"></div><svg viewBox="0 0 40 16" fill="none" aria-hidden="true"><path d="M0 8h34M30 3l6 5-6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="v-card v-engine">
+          <span class="v-label">Veridica checks</span>
+          <ul class="v-checks" id="v-checks"></ul>
+        </div>
+        <div class="v-conn" id="v-conn2"><div class="v-dot"></div><svg viewBox="0 0 40 16" fill="none" aria-hidden="true"><path d="M0 8h34M30 3l6 5-6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="v-card v-verdict" id="v-verdict">
+          <span class="v-label">Verdict</span>
+          <div class="v-stamp" id="v-stamp">&nbsp;</div>
+          <p class="v-sub" id="v-sub"></p>
+        </div>
+      </div>
+
+      <div class="v-controls">
+        <button class="v-btn" type="button" data-scn="pass">Accurate claim</button>
+        <button class="v-btn" type="button" data-scn="fail">Off-label claim</button>
+        <button class="v-btn" type="button" id="v-playpause" aria-label="Pause">&#10073;&#10073; Pause</button>
+        <span class="text-xs text-faint">Loops automatically &mdash; pick a claim to replay it.</span>
+      </div>
+      <p class="mt-4 text-xs text-faint max-w-2xl leading-relaxed">The claims above are illustrations of the check. They're assessed against the real, public FDA label for REZDIFFRA &mdash; <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark underline decoration-teal/40">view the source label &rarr;</a> (the dosing example is on p.2, §2.1).</p>
+      <div class="mt-8">
+        <a href="sample-report.html" class="inline-flex items-center gap-2 rounded-lg bg-ink text-white px-5 py-3 text-sm font-semibold hover:bg-ink-soft transition">See a full sample report &rarr;</a>
+        <p class="mt-2 text-xs text-faint">A real check of five claims against the FDA label &mdash; verdicts, verbatim evidence, and recommended actions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Worked example: strategy -->
+  <section id="strategy" class="border-y border-line bg-white">
+    <div class="wrap py-20">
+      <h2 class="text-sm eyebrow text-faint mb-2">Worked example &middot; the same rigor, applied upstream</h2>
+      <p class="text-2xl sm:text-3xl font-bold tracking-tight text-ink mb-3 max-w-3xl">How a medical-education concept gets vetted before anyone builds it.</p>
+      <p class="text-ink-soft max-w-2xl mb-10 leading-relaxed">
+        The verifier checks a claim against the label. The same discipline applies one step earlier:
+        an industry-supported education concept only advances if it answers every question below &mdash;
+        starting from what actually changed in the field, never from momentum.
+      </p>
+
+      <!-- Core loop -->
+      <p class="eyebrow text-faint mb-4">The core loop &mdash; always start with the signals</p>
+      <div class="grid lg:grid-cols-3 gap-5">
+        <div class="rounded-2xl border border-line p-6">
+          <h3 class="text-base font-bold text-ink">Signal <span class="font-normal text-faint">&mdash; what changed?</span></h3>
+          <ul class="mt-3 space-y-1.5 text-sm text-ink-soft list-disc pl-5">
+            <li>Phase 3 data, sNDA filings, PDUFA dates</li>
+            <li>Recent approvals, updated guidelines, congress findings</li>
+            <li>Supporter priorities, IME investments, competitive CME</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl border border-line p-6">
+          <h3 class="text-base font-bold text-ink">So what? <span class="font-normal text-faint">&mdash; why it matters</span></h3>
+          <ul class="mt-3 space-y-1.5 text-sm text-ink-soft list-disc pl-5">
+            <li>Clinical implications of the change</li>
+            <li>Which HCP decisions are affected</li>
+            <li>The educational need it creates</li>
+            <li>The competitive opportunity it opens</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl border border-line p-6">
+          <h3 class="text-base font-bold text-ink">Now what? <span class="font-normal text-faint">&mdash; what to do</span></h3>
+          <ul class="mt-3 space-y-1.5 text-sm text-ink-soft list-disc pl-5">
+            <li>Develop differentiated education</li>
+            <li>Reconsider the concept</li>
+            <li>Investigate further</li>
+            <li>&mdash; or stop</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-5 rounded-2xl border border-teal/40 bg-teal-wash p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+        <h3 class="text-base font-bold text-ink whitespace-nowrap">Challenge again</h3>
+        <p class="text-sm text-ink-soft">Before anything is finalized, loop back: verify the evidence, reconsider the audiences, reassess the competition, and improve the strategy. The concept earns its place by surviving a second pass, not the first.</p>
+      </div>
+
+      <!-- 8-stage gate -->
+      <p class="eyebrow text-faint mt-12 mb-4">The 8-stage decision gate</p>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="rounded-xl border border-line p-5 flex gap-4"><span class="num bg-teal-wash text-teal-dark">1</span><div><h4 class="font-semibold text-ink text-sm">Identify signals</h4><p class="text-sm text-ink-soft mt-0.5">What is changing in the supporter's strategy, pipeline, clinical evidence, regulatory landscape, and educational investments?</p></div></div>
+        <div class="rounded-xl border border-line p-5 flex gap-4"><span class="num bg-teal-wash text-teal-dark">2</span><div><h4 class="font-semibold text-ink text-sm">Challenge assumptions</h4><p class="text-sm text-ink-soft mt-0.5">Are we developing this concept because of a genuine educational opportunity, or simply because a drug is approaching approval?</p></div></div>
+        <div class="rounded-xl border border-line p-5 flex gap-4"><span class="num bg-teal-wash text-teal-dark">3</span><div><h4 class="font-semibold text-ink text-sm">Verify scientific evidence</h4><p class="text-sm text-ink-soft mt-0.5">What does the evidence actually establish? What are its limitations and clinical implications?</p></div></div>
+        <div class="rounded-xl border border-line p-5 flex gap-4"><span class="num bg-teal-wash text-teal-dark">4</span><div><h4 class="font-semibold text-ink text-sm">Reconsider the audience</h4><p class="text-sm text-ink-soft mt-0.5">Which clinicians own the clinical decision? Is the proposed audience the most appropriate one?</p></div></div>
+        <div class="rounded-xl border border-line p-5 flex gap-4"><span class="num bg-teal-wash text-teal-dark">5</span><div><h4 class="font-semibold text-ink text-sm">Challenge competitive overlap</h4><p class="text-sm text-ink-soft mt-0.5">What have other CME providers already addressed? Does the education meet the below-15% objective-level overlap requirement?</p></div></div>
+        <div class="rounded-xl border border-line p-5 flex gap-4"><span class="num bg-teal-wash text-teal-dark">6</span><div><h4 class="font-semibold text-ink text-sm">Improve educational design</h4><p class="text-sm text-ink-soft mt-0.5">Does each product serve a distinct educational purpose? Is there a stronger way to teach the clinical competency?</p></div></div>
+        <div class="rounded-xl border border-line p-5 flex gap-4"><span class="num bg-teal-wash text-teal-dark">7</span><div><h4 class="font-semibold text-ink text-sm">Evaluate provider value</h4><p class="text-sm text-ink-soft mt-0.5">Why should the supporter choose this team over another educational provider?</p></div></div>
+        <div class="rounded-xl border border-ink/15 bg-slate-50 p-5 flex gap-4"><span class="num bg-ink text-white">8</span><div><h4 class="font-semibold text-ink text-sm">Make a strategic decision</h4><p class="text-sm text-ink-soft mt-0.5"><span class="font-semibold text-ink">Advance</span>, redesign, validate further, monitor, or <span class="font-semibold text-ink">stop</span>.</p></div></div>
+      </div>
+
+      <!-- Readiness -->
+      <p class="eyebrow text-faint mt-12 mb-4">Ready only when all four hold</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-xl border border-line p-5"><p class="eyebrow text-teal mb-1">Evidence</p><p class="text-sm text-ink-soft">What it establishes, and its limits, stated plainly &mdash; not overclaimed.</p></div>
+        <div class="rounded-xl border border-line p-5"><p class="eyebrow text-teal mb-1">Audience</p><p class="text-sm text-ink-soft">The clinicians who own the decision are the ones being taught.</p></div>
+        <div class="rounded-xl border border-line p-5"><p class="eyebrow text-teal mb-1">Competition</p><p class="text-sm text-ink-soft">Objective-level overlap with existing CME stays under 15%.</p></div>
+        <div class="rounded-xl border border-line p-5"><p class="eyebrow text-teal mb-1">Design</p><p class="text-sm text-ink-soft">Each product has a distinct purpose and the strongest way to teach it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <footer id="contact" class="wrap py-20">
+    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Let's talk medical strategy.</h2>
+    <p class="mt-3 text-ink-soft max-w-xl">Open to Medical Affairs roles bridging evidence strategy, HEOR/RWE, and compliant AI.</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="https://www.linkedin.com/in/leen-alyaseen-pharmd-mba-rph-2907a918b/" class="rounded-lg border border-line px-5 py-3 text-sm font-semibold text-ink hover:border-teal hover:text-teal transition">LinkedIn</a>
+      <a href="mailto:lalyaseen24@gmail.com" class="rounded-lg border border-line px-5 py-3 text-sm font-semibold text-ink hover:border-teal hover:text-teal transition">Email</a>
+    </div>
+    <p class="mt-12 text-xs text-faint border-t border-line pt-6">
+      &copy; <span id="year"></span> Veridica · Built with public-domain FDA data only · Not legal or regulatory advice.
+    </p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+  <script>
+    // Cartoon explainer: play the verify flow (claim -> checks -> verdict).
+    (function () {
+      var SCN = {
+        pass: {
+          claim: "For patients under 100 kg, the recommended dose of Rezdiffra is 80 mg once daily.",
+          checks: [
+            { t: "Dose matches the label?", r: "ok", n: "80 mg \u2014 found on the label" },
+            { t: "Approved patient group?", r: "ok", n: "on-label population" },
+            { t: "Backed by a word-for-word quote?", r: "ok", n: "page 2 \u00b7 section 2.1" }
+          ],
+          stamp: "PASS", cls: "pass", sub: "SUPPORTED \u2014 safe to route for approval"
+        },
+        fail: {
+          claim: "Rezdiffra is proven effective in patients with F4 cirrhosis.",
+          checks: [
+            { t: "Dose matches the label?", r: "skip", n: "no dose claimed" },
+            { t: "Approved patient group?", r: "flag", n: "F4 / cirrhosis \u2014 outside the label" },
+            { t: "Backed by a word-for-word quote?", r: "skip", n: "\u2014" }
+          ],
+          stamp: "AUTO-FAIL", cls: "fail", sub: "OFF_LABEL_RISK \u2014 stop before it ships"
+        }
+      };
+      var order = ["pass", "fail"];
+      var $ = function (id) { return document.getElementById(id); };
+      var elClaim = $("v-claim"), elClaimText = $("v-claim-text"), elChecks = $("v-checks");
+      var elVerdict = $("v-verdict"), elStamp = $("v-stamp"), elSub = $("v-sub");
+      var conn1 = $("v-conn1"), conn2 = $("v-conn2"), ppBtn = $("v-playpause");
+      var btns = document.querySelectorAll(".v-btn[data-scn]");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var timers = [], idx = 0, playing = !reduce;
+
+      function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+      function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+      function setActive(k) { btns.forEach(function (b) { b.classList.toggle("active", b.dataset.scn === k); }); }
+      function icon(r) { return r === "flag" ? "!" : (r === "ok" ? "\u2713" : "\u00b7"); }
+
+      function buildChecks(scn) {
+        elChecks.innerHTML = "";
+        scn.checks.forEach(function (c) {
+          var li = document.createElement("li");
+          li.className = "v-check";
+          li.innerHTML = '<span class="v-ic"></span><span>' + c.t +
+            '<span class="v-note">' + c.n + "</span></span>";
+          elChecks.appendChild(li);
+        });
+        return elChecks.querySelectorAll(".v-check");
+      }
+
+      function play(key) {
+        clearTimers();
+        var scn = SCN[key];
+        setActive(key);
+        elClaim.classList.remove("show");
+        elVerdict.classList.remove("show");
+        conn1.classList.remove("go"); conn2.classList.remove("go");
+        elStamp.className = "v-stamp"; elStamp.textContent = "\u00a0";
+        elSub.textContent = "";
+        elClaimText.textContent = scn.claim;
+        var checkEls = buildChecks(scn);
+
+        if (reduce) {
+          elClaim.classList.add("show");
+          checkEls.forEach(function (el, i) {
+            el.classList.add(scn.checks[i].r);
+            el.querySelector(".v-ic").textContent = icon(scn.checks[i].r);
+          });
+          elStamp.className = "v-stamp " + scn.cls; elStamp.textContent = scn.stamp;
+          elVerdict.classList.add("show"); elSub.textContent = scn.sub;
+          return;
+        }
+
+        later(function () { elClaim.classList.add("show"); }, 150);
+        later(function () { conn1.classList.add("go"); }, 700);
+        checkEls.forEach(function (el, i) {
+          later(function () {
+            el.classList.add(scn.checks[i].r);
+            el.querySelector(".v-ic").textContent = icon(scn.checks[i].r);
+          }, 1600 + i * 750);
+        });
+        var afterChecks = 1600 + checkEls.length * 750;
+        later(function () { conn2.classList.add("go"); }, afterChecks + 200);
+        later(function () {
+          elStamp.className = "v-stamp " + scn.cls; elStamp.textContent = scn.stamp;
+          elVerdict.classList.add("show"); elSub.textContent = scn.sub;
+        }, afterChecks + 1200);
+        if (playing) {
+          later(function () { idx = (idx + 1) % order.length; play(order[idx]); }, afterChecks + 3600);
+        }
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          playing = true; ppBtn.innerHTML = "&#10073;&#10073; Pause";
+          idx = order.indexOf(b.dataset.scn); play(b.dataset.scn);
+        });
+      });
+      ppBtn.addEventListener("click", function () {
+        playing = !playing;
+        ppBtn.innerHTML = playing ? "&#10073;&#10073; Pause" : "&#9654; Play";
+        if (playing) { idx = (idx + 1) % order.length; play(order[idx]); } else { clearTimers(); }
+      });
+      if (reduce) { ppBtn.style.display = "none"; }
+      play(order[idx]);
+    })();
+  </script>
+</body>
+</html>

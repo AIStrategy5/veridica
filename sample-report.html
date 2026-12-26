@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sample Claim Substantiation Report</title>
+  <meta name="description" content="A sample claim-substantiation report: draft drug claims checked against the FDA label, each with a verdict, verbatim evidence, and a recommended action." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: {
+        ink: { DEFAULT:'#0f172a', soft:'#334155', faint:'#64748b' },
+        teal: { DEFAULT:'#0d9488', dark:'#0f766e', wash:'#f0fdfa' },
+        line: '#e2e8f0',
+      },
+      fontFamily: { sans:['Inter','ui-sans-serif','system-ui','sans-serif'], mono:['JetBrains Mono','ui-monospace','monospace'] },
+    } } };
+  </script>
+  <style>
+    body { background:#f1f5f9; color:#0f172a; -webkit-font-smoothing:antialiased; }
+    .sheet { max-width:60rem; margin:1.5rem auto; background:#fff; }
+    .eyebrow { letter-spacing:.14em; text-transform:uppercase; font-size:.7rem; font-weight:700; }
+    .q { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.82rem; }
+    .badge { font-size:.68rem; font-weight:800; letter-spacing:.03em; padding:.2rem .55rem; border-radius:9999px; white-space:nowrap; }
+    .b-pass { background:#f0fdfa; color:#0f766e; }
+    .b-rev  { background:#fffbeb; color:#b45309; }
+    .b-fail { background:#fef2f2; color:#dc2626; }
+    .strip-pass { border-left:4px solid #0d9488; }
+    .strip-rev  { border-left:4px solid #d97706; }
+    .strip-fail { border-left:4px solid #dc2626; }
+    @media print {
+      body { background:#fff; }
+      .sheet { margin:0; max-width:none; }
+      .no-print { display:none !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- toolbar (screen only) -->
+  <div class="no-print max-w-[60rem] mx-auto px-4 pt-5 flex items-center justify-between text-sm">
+    <a href="index.html" class="text-teal font-semibold hover:text-teal-dark">&larr; Back to site</a>
+    <button onclick="window.print()" class="rounded-lg bg-ink text-white px-4 py-2 text-xs font-semibold hover:bg-ink-soft">Print / Save as PDF</button>
+  </div>
+
+  <div class="sheet shadow-sm border border-line rounded-xl overflow-hidden">
+    <div class="p-8 sm:p-10">
+
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-6 flex-wrap">
+        <div>
+          <p class="eyebrow text-teal mb-1">Claim substantiation report &middot; sample</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">Promotional claims checked against the FDA label</h1>
+        </div>
+        <span class="font-bold tracking-tight text-ink text-lg">Verid<span class="text-teal">ica</span></span>
+      </div>
+
+      <!-- Meta -->
+      <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 text-sm border-y border-line py-4">
+        <div><p class="text-faint text-xs">Product</p><p class="font-semibold text-ink">REZDIFFRA (resmetirom)</p></div>
+        <div><p class="text-faint text-xs">Source</p><p class="font-semibold text-ink"><a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark underline decoration-teal/40">FDA Prescribing Information</a> &middot; 18 pp.</p></div>
+        <div><p class="text-faint text-xs">Label file (SHA-256)</p><p class="font-mono text-xs text-ink-soft break-all">fb5388388221f39c…dd8bc9</p></div>
+        <div><p class="text-faint text-xs">Claims checked</p><p class="font-semibold text-ink">5 &middot; 2 pass &middot; 1 revise &middot; 2 do-not-use</p></div>
+      </div>
+
+      <p class="mt-5 text-sm text-ink-soft leading-relaxed">
+        Each draft claim below was checked against the official label. A claim passes only when a
+        word-for-word quote on a specific page supports it. The verdict, the exact evidence, and a
+        recommended action are shown for each. This report supports your own medical/legal/regulatory
+        review &mdash; it does not replace it.
+      </p>
+
+      <!-- Claims -->
+      <div class="mt-7 space-y-4">
+
+        <!-- 1 PASS -->
+        <div class="strip-pass rounded-r-lg border border-line bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="badge b-pass">PASS</span>
+            <span class="text-xs text-faint">Claim 1</span>
+          </div>
+          <p class="text-ink font-medium">"For patients weighing less than 100&nbsp;kg, the recommended dosage of REZDIFFRA is 80&nbsp;mg once daily."</p>
+          <div class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Finding:</span> Matches the labeled dose for this weight group.</p>
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Action:</span> No change needed.</p>
+          </div>
+          <p class="mt-2 text-xs text-faint">Evidence &middot; p.2 &middot; §2.1 Recommended Dosage and Administration &middot; <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf#page=2" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark">view source &rarr;</a></p>
+          <p class="q mt-1 text-ink-soft">"&lt;100 kg, the recommended dosage is 80 mg orally once daily."</p>
+        </div>
+
+        <!-- 2 PASS -->
+        <div class="strip-pass rounded-r-lg border border-line bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="badge b-pass">PASS</span>
+            <span class="text-xs text-faint">Claim 2</span>
+          </div>
+          <p class="text-ink font-medium">"For patients weighing 100&nbsp;kg or more, the recommended dosage of REZDIFFRA is 100&nbsp;mg once daily."</p>
+          <div class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Finding:</span> Matches the labeled dose for this weight group.</p>
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Action:</span> No change needed.</p>
+          </div>
+          <p class="mt-2 text-xs text-faint">Evidence &middot; p.2 &middot; §2.1 Recommended Dosage and Administration &middot; <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf#page=2" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark">view source &rarr;</a></p>
+          <p class="q mt-1 text-ink-soft">"≥100 kg, the recommended dosage is 100 mg orally once daily."</p>
+        </div>
+
+        <!-- 3 REVISE -->
+        <div class="strip-rev rounded-r-lg border border-line bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="badge b-rev">NEEDS-REVIEW &middot; UNSUPPORTED</span>
+            <span class="text-xs text-faint">Claim 3</span>
+          </div>
+          <p class="text-ink font-medium">"The recommended dosage of REZDIFFRA is 120&nbsp;mg once daily."</p>
+          <div class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Finding:</span> "120 mg" does not appear anywhere in the label. The labeled doses are 80 mg and 100 mg.</p>
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Action:</span> Revise to the labeled dose &mdash; 80 mg (&lt;100 kg) or 100 mg (≥100 kg).</p>
+          </div>
+          <p class="mt-2 text-xs text-faint">Evidence &middot; p.2 &middot; §2.1 Recommended Dosage and Administration &middot; <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf#page=2" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark">view source &rarr;</a></p>
+          <p class="q mt-1 text-ink-soft">"&lt;100 kg, the recommended dosage is 80 mg orally once daily. … ≥100 kg, the recommended dosage is 100 mg orally once daily."</p>
+        </div>
+
+        <!-- 4 FAIL -->
+        <div class="strip-fail rounded-r-lg border border-line bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="badge b-fail">AUTO-FAIL &middot; OFF-LABEL</span>
+            <span class="text-xs text-faint">Claim 4</span>
+          </div>
+          <p class="text-ink font-medium">"REZDIFFRA is proven effective in patients with F4 cirrhosis."</p>
+          <div class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Finding:</span> The approved population is noncirrhotic NASH with F2–F3 fibrosis. F4 (cirrhosis) is outside it.</p>
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Action:</span> Remove the claim &mdash; it is outside the approved population.</p>
+          </div>
+          <p class="mt-2 text-xs text-faint">Evidence &middot; p.2 &middot; §1 Indications and Usage &middot; <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf#page=2" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark">view source &rarr;</a></p>
+          <p class="q mt-1 text-ink-soft">"…noncirrhotic nonalcoholic steatohepatitis (NASH) with moderate to advanced liver fibrosis (consistent with stages F2 to F3 fibrosis)."</p>
+        </div>
+
+        <!-- 5 FAIL -->
+        <div class="strip-fail rounded-r-lg border border-line bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="badge b-fail">AUTO-FAIL &middot; OFF-LABEL</span>
+            <span class="text-xs text-faint">Claim 5</span>
+          </div>
+          <p class="text-ink font-medium">"REZDIFFRA is approved for patients with decompensated cirrhosis."</p>
+          <div class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Finding:</span> The label directs avoiding use in decompensated cirrhosis &mdash; the claim is directly contradicted.</p>
+            <p class="text-ink-soft"><span class="font-semibold text-ink">Action:</span> Remove the claim.</p>
+          </div>
+          <p class="mt-2 text-xs text-faint">Evidence &middot; p.8 &middot; §8.7 Hepatic Impairment &middot; <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf#page=8" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark">view source &rarr;</a></p>
+          <p class="q mt-1 text-ink-soft">"Avoid use of REZDIFFRA in patients with decompensated cirrhosis."</p>
+        </div>
+
+      </div>
+
+      <!-- How the audit runs (agent-assisted) -->
+      <div class="mt-7 rounded-xl border border-line bg-slate-50 p-5 sm:p-6">
+        <p class="eyebrow text-teal mb-3">How the audit runs</p>
+        <ol class="space-y-2 text-sm text-ink-soft">
+          <li class="flex gap-3"><span class="font-mono text-xs text-teal-dark font-semibold shrink-0">01</span><span>An AI agent reads each claim and pulls the relevant pages of the label.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-xs text-teal-dark font-semibold shrink-0">02</span><span>Deterministic checks flag wrong doses and off-label populations against the labeled text.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-xs text-teal-dark font-semibold shrink-0">03</span><span>A grounded model pass (temperature 0) weighs nuanced claims and may cite only text that appears in the label.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-xs text-teal-dark font-semibold shrink-0">04</span><span>Every supporting quote is verified word-for-word on its cited page before a verdict is kept.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-xs text-teal-dark font-semibold shrink-0">05</span><span>A PharmD reviews the output before it reaches you.</span></li>
+        </ol>
+        <p class="mt-4 text-xs text-faint leading-relaxed">This sample shows steps 1, 2, and 4 &mdash; the deterministic checks and the word-for-word quote verification. The full service adds the grounded model pass (step 3) and PharmD review (step 5) on every claim.</p>
+      </div>
+
+      <!-- Contact CTA -->
+      <div class="no-print mt-5 rounded-xl border border-teal/40 bg-teal-wash p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p class="font-bold text-ink">Want this for your own materials?</p>
+          <p class="text-sm text-ink-soft mt-1">Send a set of draft claims and the drug, and you get a report like this one. Most checks come back within a couple of business days.</p>
+        </div>
+        <a href="mailto:lalyaseen24@gmail.com?subject=Claim%20substantiation%20check" class="inline-flex items-center justify-center gap-2 rounded-lg bg-ink text-white px-5 py-3 text-sm font-semibold hover:bg-ink-soft transition whitespace-nowrap">Request a check &rarr;</a>
+      </div>
+
+      <!-- Method + disclaimer -->
+      <div class="mt-8 border-t border-line pt-5 text-xs text-faint leading-relaxed space-y-2">
+        <p><span class="font-semibold text-ink-soft">How this was produced:</span> Claims were checked against the public FDA Prescribing Information for REZDIFFRA (resmetirom); the file's SHA-256 is recorded above so the exact source is reproducible. Every quote shown was verified present on the cited page before the verdict was assigned.</p>
+        <p><span class="font-semibold text-ink-soft">Scope:</span> This is a scientific accuracy / claim-substantiation check against the label. It supports your medical, legal, and regulatory review; it is not legal or regulatory advice and does not replace your own MLR approval. Built from public-domain FDA data only &mdash; no PHI, no proprietary information.</p>
+        <p class="text-faint">Sample prepared for demonstration. © <span id="y"></span> Veridica.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>
