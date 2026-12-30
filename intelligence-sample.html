@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sample Intelligence Briefing</title>
+  <meta name="description" content="A sample monthly Medical Affairs intelligence briefing: what changed in a therapeutic area's regulatory and competitive landscape, each item linked to a public primary source, with a plain 'so-what' for Medical Affairs." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: {
+        ink: { DEFAULT:'#0f172a', soft:'#334155', faint:'#64748b' },
+        teal: { DEFAULT:'#0d9488', dark:'#0f766e', wash:'#f0fdfa' },
+        line: '#e2e8f0',
+      },
+      fontFamily: { sans:['Inter','ui-sans-serif','system-ui','sans-serif'], mono:['JetBrains Mono','ui-monospace','monospace'] },
+    } } };
+  </script>
+  <style>
+    body { background:#f1f5f9; color:#0f172a; -webkit-font-smoothing:antialiased; }
+    .sheet { max-width:60rem; margin:1.5rem auto; background:#fff; }
+    .eyebrow { letter-spacing:.14em; text-transform:uppercase; font-size:.7rem; font-weight:700; }
+    .tag { font-size:.66rem; font-weight:800; letter-spacing:.03em; padding:.18rem .5rem; border-radius:9999px; white-space:nowrap; }
+    .t-new { background:#f0fdfa; color:#0f766e; }
+    .t-watch { background:#fffbeb; color:#b45309; }
+    .t-gap { background:#eef2ff; color:#4338ca; }
+    .src { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.72rem; }
+    th, td { text-align:left; vertical-align:top; padding:.5rem .6rem; border-bottom:1px solid #e2e8f0; }
+    th { font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:#64748b; font-weight:700; }
+    td { font-size:.82rem; color:#334155; }
+    @media print {
+      body { background:#fff; }
+      .sheet { margin:0; max-width:none; }
+      .no-print { display:none !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- toolbar (screen only) -->
+  <div class="no-print max-w-[60rem] mx-auto px-4 pt-5 flex items-center justify-between text-sm">
+    <a href="index.html" class="text-teal font-semibold hover:text-teal-dark">&larr; Back to site</a>
+    <button onclick="window.print()" class="rounded-lg bg-ink text-white px-4 py-2 text-xs font-semibold hover:bg-ink-soft">Print / Save as PDF</button>
+  </div>
+
+  <div class="sheet shadow-sm border border-line rounded-xl overflow-hidden">
+    <div class="p-8 sm:p-10">
+
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-6 flex-wrap">
+        <div>
+          <p class="eyebrow text-teal mb-1">Medical Affairs intelligence &middot; sample issue</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">MASH / MASLD &mdash; what changed, and what it means</h1>
+        </div>
+        <span class="font-bold tracking-tight text-ink text-lg">Verid<span class="text-teal">ica</span></span>
+      </div>
+
+      <!-- Meta -->
+      <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 text-sm border-y border-line py-4">
+        <div><p class="text-faint text-xs">Therapeutic area</p><p class="font-semibold text-ink">MASH / MASLD (liver fibrosis)</p></div>
+        <div><p class="text-faint text-xs">Issue</p><p class="font-semibold text-ink">Sample &middot; December 2026</p></div>
+        <div><p class="text-faint text-xs">Sources</p><p class="font-semibold text-ink">Public only &middot; FDA &amp; company releases</p></div>
+        <div><p class="text-faint text-xs">Prepared for</p><p class="font-semibold text-ink">Medical Affairs / med-comms teams</p></div>
+      </div>
+
+      <!-- TL;DR -->
+      <div class="mt-5 rounded-xl bg-slate-50 border border-line p-5">
+        <p class="eyebrow text-teal mb-2">The month in one line</p>
+        <p class="text-ink-soft leading-relaxed text-sm">The story this month is <span class="font-semibold text-ink">cirrhosis</span>: fresh two-year data put the first serious bid to treat well-compensated MASH cirrhosis (F4c) in the spotlight &mdash; yet F4 is still approved for nothing, and the confirmatory outcomes readout isn't due until <span class="font-semibold text-ink">late 2027</span>. Approved therapy stays noncirrhotic (F2&ndash;F3). Expect HCP interest in cirrhosis to run ahead of the label.</p>
+      </div>
+
+      <!-- What changed -->
+      <h2 class="mt-8 text-sm eyebrow text-faint">What changed &middot; last 30 days</h2>
+      <div class="mt-3 space-y-4">
+
+        <!-- item 1 -->
+        <div class="rounded-r-lg border border-line border-l-4 border-l-teal bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="tag t-new">NEW DATA &middot; CIRRHOSIS</span>
+            <span class="text-xs text-faint">21 Dec 2026</span>
+          </div>
+          <p class="text-ink font-semibold">Positive two-year Rezdiffra data in well-compensated MASH cirrhosis (F4c) published in <span class="italic">Hepatology</span>.</p>
+          <p class="mt-2 text-sm text-ink-soft leading-relaxed">Madrigal announced publication of two-year results in patients with well-compensated MASH cirrhosis, alongside new data showing improvement across multiple noninvasive imaging tests and biomarkers in this group &mdash; part of its bid to make Rezdiffra the first approved treatment for F4c. The confirmatory MAESTRO-NASH OUTCOMES trial in this population reads out in <span class="font-semibold text-ink">late 2027</span>.</p>
+          <p class="mt-3 text-sm text-ink-soft"><span class="font-semibold text-ink">So what for Medical Affairs:</span> this is the strongest cirrhosis evidence yet &mdash; but F4 is <span class="font-semibold text-ink">outside the current label</span>, and the outcomes data that would support an approval is ~a year out. A publication like this drives HCP questions about cirrhotic patients; efficacy claims in F4 remain unsupported today. Prepare an on-label, scientifically accurate response for the field before the questions arrive.</p>
+          <p class="src mt-3 text-faint">Source &middot; <a href="https://www.globenewswire.com/news-release/2026/12/21/3425073/0/en/madrigal-announces-publication-of-positive-two-year-rezdiffra-data-in-patients-with-well-compensated-mash-cirrhosis-in-hepatology.html" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark">Madrigal release, 21 Dec 2026 &rarr;</a></p>
+        </div>
+
+        <!-- item 2 -->
+        <div class="rounded-r-lg border border-line border-l-4 border-l-indigo-400 bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="tag t-gap">MOVING &middot; THE F4 RACE</span>
+            <span class="text-xs text-faint">Ongoing</span>
+          </div>
+          <p class="text-ink font-semibold">Cirrhotic MASH is still approved for nothing &mdash; but it is now the field everyone is chasing.</p>
+          <p class="mt-2 text-sm text-ink-soft leading-relaxed">Beyond Rezdiffra's F4c program, dedicated Phase 3 cirrhosis trials are enrolling: survodutide (LIVERAGE-Cirrhosis), pegozafermin (ENLIGHTEN-Cirrhosis), and efruxifermin (SYNCHRONY). All read out in 2028&ndash;2029 or later &mdash; none is approved for cirrhosis today.</p>
+          <p class="mt-3 text-sm text-ink-soft"><span class="font-semibold text-ink">So what for Medical Affairs:</span> F4 is the highest-risk zone for off-label pressure, and interest is rising on the back of new data. The defensible position stays inside the label until an outcomes trial changes it &mdash; which is exactly where a claim-substantiation check protects you.</p>
+          <p class="src mt-3 text-faint">Source &middot; <a href="https://clinicaltrials.gov/study/NCT06318169" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark">ClinicalTrials.gov (ENLIGHTEN) &rarr;</a> &middot; confirm each program against its registry entry.</p>
+        </div>
+
+        <!-- item 3 -->
+        <div class="rounded-r-lg border border-line border-l-4 border-l-slate-300 bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="tag t-gap">CONTEXT &middot; APPROVED BASE</span>
+            <span class="text-xs text-faint">Standing</span>
+          </div>
+          <p class="text-ink font-semibold">The approved market is unchanged: two drugs, same noncirrhotic F2&ndash;F3 population.</p>
+          <p class="mt-2 text-sm text-ink-soft leading-relaxed">Rezdiffra (oral THR-&beta; agonist) and Wegovy (injectable GLP-1) are both approved only for noncirrhotic MASH with F2&ndash;F3 fibrosis, both on accelerated approval. No new approval, label expansion, or head-to-head data this period.</p>
+          <p class="mt-3 text-sm text-ink-soft"><span class="font-semibold text-ink">So what for Medical Affairs:</span> the oral-vs-injectable choice remains the live scientific-exchange question; there is still no comparative or combination data, so those claims stay unsupported.</p>
+          <p class="src mt-3 text-faint">Source &middot; <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf" target="_blank" rel="noopener" class="text-teal hover:text-teal-dark">FDA Prescribing Information (Rezdiffra) &rarr;</a></p>
+        </div>
+
+      </div>
+
+      <!-- Landscape table -->
+      <h2 class="mt-8 text-sm eyebrow text-faint">Competitive landscape</h2>
+      <div class="mt-3 overflow-x-auto rounded-xl border border-line">
+        <table class="w-full border-collapse">
+          <thead><tr>
+            <th>Product</th><th>Mechanism</th><th>Status (MASH)</th><th>Population</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Rezdiffra (resmetirom)</td><td>Oral THR-&beta; agonist</td><td>Approved &mdash; Mar 2024 (accelerated)</td><td>Noncirrhotic F2&ndash;F3</td></tr>
+            <tr><td class="font-semibold text-ink">Wegovy (semaglutide 2.4&nbsp;mg)</td><td>Injectable GLP-1</td><td>Approved &mdash; Aug 2025 (accelerated)</td><td>Noncirrhotic F2&ndash;F3</td></tr>
+            <tr><td class="font-semibold text-ink">Survodutide</td><td>Glucagon/GLP-1 dual</td><td>Late-stage; Breakthrough Therapy Designation</td><td>Noncirrhotic (under study)</td></tr>
+            <tr><td class="font-semibold text-ink">Efruxifermin</td><td>FGF21 analog</td><td>Phase 3 (SYNCHRONY); Novo acquired Akero, 2025</td><td>Under study incl. cirrhosis</td></tr>
+            <tr><td class="font-semibold text-ink">Pegozafermin</td><td>FGF21 analog</td><td>Late-stage; Roche acquired 89bio, 2025</td><td>Under study</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-faint leading-relaxed">Pipeline phase designations and deal details vary across secondary sources and move quickly &mdash; confirm against FDA announcements and company filings before acting. No head-to-head trial compares the two approved drugs.</p>
+
+      <!-- Watch list -->
+      <h2 class="mt-8 text-sm eyebrow text-faint">On the watch list next quarter</h2>
+      <ul class="mt-3 space-y-2 text-sm text-ink-soft">
+        <li class="flex gap-3"><span class="tag t-watch shrink-0">LATE 2027</span><span>Rezdiffra <span class="font-semibold text-ink">MAESTRO-NASH OUTCOMES</span> in well-compensated cirrhosis (F4c) &mdash; the readout that could support the first cirrhosis approval.</span></li>
+        <li class="flex gap-3"><span class="tag t-watch shrink-0">2028&ndash;29</span><span>Dedicated Phase 3 cirrhosis trials read out &mdash; pegozafermin (ENLIGHTEN-Cirrhosis, ~2028), survodutide (LIVERAGE-Cirrhosis, ~2029). First to cross F3&rarr;F4 resets the field.</span></li>
+        <li class="flex gap-3"><span class="tag t-watch shrink-0">WATCH</span><span>Any combination-therapy signal across the approved drugs &mdash; today a combination or sequencing claim is unsupported.</span></li>
+      </ul>
+
+      <!-- Method + scope -->
+      <div class="mt-8 border-t border-line pt-5 text-xs text-faint leading-relaxed space-y-2">
+        <p><span class="font-semibold text-ink-soft">How this is built:</span> from public sources only &mdash; FDA approvals and prescribing information, and company press releases and filings &mdash; curated and interpreted through a Medical Affairs lens. Every factual item links to its public source. No confidential, proprietary, or client data is used.</p>
+        <p><span class="font-semibold text-ink-soft">What was left out:</span> an unverified third-party report of a tirzepatide MASH approval this year could not be confirmed against an FDA source, so it was excluded pending primary confirmation. Filtering unconfirmed claims is part of the service &mdash; nothing enters a briefing without a traceable source.</p>
+        <p><span class="font-semibold text-ink-soft">Scope:</span> this is scientific and competitive intelligence to inform your Medical Affairs planning. It is not investment, legal, or regulatory advice, and it does not replace primary-source verification. Facts current as of the issue date; the landscape moves quickly.</p>
+        <p class="text-faint">Sample prepared for demonstration. &copy; <span id="y"></span> Veridica.</p>
+      </div>
+
+      <!-- Offer / CTA -->
+      <div class="no-print mt-6 rounded-xl border border-teal/40 bg-teal-wash p-6">
+        <p class="eyebrow text-teal mb-2">The offer</p>
+        <p class="font-bold text-ink text-lg">A briefing like this, for your therapeutic area, every month.</p>
+        <div class="mt-4 grid sm:grid-cols-3 gap-4 text-sm">
+          <div><p class="font-semibold text-ink mb-1">Who it's for</p><p class="text-ink-soft">Medical Affairs, medical-communications, and BD teams at small&ndash;mid biopharma who need to stay ahead in one area without a full competitive-intelligence function.</p></div>
+          <div><p class="font-semibold text-ink mb-1">What you get</p><p class="text-ink-soft">One issue per month per area: what changed, a Medical Affairs &ldquo;so-what&rdquo; on each item, a landscape table, and a watch list &mdash; every fact linked to a public source.</p></div>
+          <div><p class="font-semibold text-ink mb-1">How it starts</p><p class="text-ink-soft">A one-time sample on your area as a paid pilot, then monthly if it's useful. From $900/month per area. Cancel anytime.</p></div>
+        </div>
+        <a href="mailto:lalyaseen24@gmail.com?subject=Intelligence%20briefing%20%E2%80%94%20my%20therapeutic%20area" class="mt-5 inline-flex items-center justify-center gap-2 rounded-lg bg-ink text-white px-5 py-3 text-sm font-semibold hover:bg-ink-soft transition">Start a briefing for your area &rarr;</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

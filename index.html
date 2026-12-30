@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Veridica — Medical Strategy &amp; Compliance-Native AI</title>
-  <meta name="description" content="Veridica — medical strategy, HEOR/RWE, and compliance-native AI governance. Built on public-domain FDA data only, zero PHI." />
+  <title>Veridica — grounded AI for Medical Affairs</title>
+  <meta name="description" content="A Medical Affairs professional (PharmD · MBA · RPh) who builds grounded, zero-PHI AI for pharma: claim substantiation, regulatory and competitive intelligence, and medical-education strategy." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,6 +31,11 @@
     .wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
     .eyebrow { letter-spacing: .14em; text-transform: uppercase; font-size: .72rem; font-weight: 600; }
     .num { flex:none; width:2rem; height:2rem; border-radius:9999px; display:grid; place-items:center; font-weight:800; font-size:.85rem; }
+    .hero-glow { position:absolute; inset:0; pointer-events:none;
+      background:
+        radial-gradient(60rem 30rem at 15% -10%, rgba(13,148,136,.10), transparent 60%),
+        radial-gradient(45rem 28rem at 95% 0%, rgba(15,23,42,.05), transparent 55%);
+    }
 
     /* --- cartoon explainer --- */
     .v-stage { display:grid; grid-template-columns:1fr auto 1.2fr auto 1fr; align-items:stretch; gap:0; }
@@ -76,62 +81,103 @@
   <!-- Header -->
   <header class="border-b border-line bg-white/80 backdrop-blur sticky top-0 z-20">
     <div class="wrap flex items-center justify-between h-16">
-      <span class="font-bold tracking-tight text-ink text-lg">Verid<span class="text-teal">ica</span></span>
+      <span class="font-bold tracking-tight text-ink text-lg">Veridica <span class="text-faint font-normal text-xs align-middle">grounded AI for Medical Affairs</span></span>
       <nav class="hidden sm:flex gap-7 text-sm font-medium text-ink-soft">
-        <a href="#about" class="hover:text-teal transition">About</a>
-        <a href="#demo" class="hover:text-teal transition">See it work</a>
+        <a href="#services" class="hover:text-teal transition">Work</a>
+        <a href="#demo" class="hover:text-teal transition">Live demo</a>
         <a href="#strategy" class="hover:text-teal transition">Strategy</a>
+        <a href="#about" class="hover:text-teal transition">About</a>
         <a href="#contact" class="hover:text-teal transition">Contact</a>
       </nav>
     </div>
   </header>
 
   <!-- Hero -->
-  <section class="wrap pt-20 pb-16 sm:pt-28 sm:pb-20">
-    <p class="eyebrow text-teal mb-4">MLR claim checks &nbsp;·&nbsp; grounded in the FDA label</p>
-    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-ink leading-[1.05] max-w-4xl">
-      Catch unsupported and off-label drug claims <span class="text-teal">before they ship</span>.
-    </h1>
-    <p class="mt-6 text-lg sm:text-xl text-ink-soft max-w-2xl leading-relaxed">
-      Every promotional or AI-generated claim about a drug has to match its FDA label &mdash; and that
-      review is still manual and slow while AI now drafts claims faster than anyone can check them.
-      Veridica reads a claim, checks it against the label, and returns
-      <span class="font-semibold text-teal-dark">PASS</span>,
-      <span class="font-semibold text-ink">NEEDS-REVIEW</span>, or
-      <span class="font-semibold text-red-600">AUTO-FAIL</span> &mdash; each with the exact page,
-      section, and word-for-word quote behind it.
-    </p>
+  <section class="relative overflow-hidden">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap relative pt-20 pb-16 sm:pt-28 sm:pb-24">
+      <p class="inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal-wash px-3.5 py-1.5 text-teal-dark eyebrow mb-6">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-teal"></span>
+        Medical Affairs &nbsp;·&nbsp; strategy &nbsp;·&nbsp; applied AI
+      </p>
+      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-ink leading-[1.05] max-w-4xl">
+        A PharmD in Medical Affairs &mdash; <span class="text-teal">who builds the AI, too</span>.
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl text-ink-soft max-w-2xl leading-relaxed">
+        PharmD, MBA, and licensed pharmacist &mdash; working where medical strategy meets
+        execution: checking drug claims against the FDA label, turning regulatory and competitive signals
+        into decisions, and vetting medical-education concepts before anyone builds them. Everything below
+        is real work &mdash; grounded in public evidence, and it shows its sources.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#services" class="rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-teal-dark transition">See the work &rarr;</a>
+        <a href="#demo" class="rounded-lg border border-line px-5 py-3 text-sm font-semibold text-ink hover:border-teal hover:text-teal transition">Watch the live demo</a>
+      </div>
+      <div class="mt-10 flex flex-wrap gap-x-7 gap-y-2 text-sm text-faint">
+        <span class="inline-flex items-center gap-1.5"><span class="text-teal">&#10003;</span> Grounded in the FDA label</span>
+        <span class="inline-flex items-center gap-1.5"><span class="text-teal">&#10003;</span> Zero PHI, public sources only</span>
+        <span class="inline-flex items-center gap-1.5"><span class="text-teal">&#10003;</span> Every claim shows its source</span>
+      </div>
+    </div>
   </section>
 
-  <!-- Compliance banner -->
-  <div class="border-y border-line bg-teal-wash">
-    <div class="wrap py-4 flex items-start gap-3 text-sm text-ink-soft">
-      <span aria-hidden="true" class="mt-0.5 text-teal">&#9873;</span>
-      <p><span class="font-semibold text-ink">Independent strategic portfolio.</span>
-        Public-domain regulatory and clinical data only &mdash; zero PHI, no proprietary information.</p>
+  <!-- Selected work -->
+  <section id="services" class="wrap py-20">
+    <h2 class="text-sm eyebrow text-faint mb-2">Selected work</h2>
+    <p class="text-2xl sm:text-3xl font-bold tracking-tight text-ink mb-3 max-w-3xl">Three things I built &mdash; and what each one proves.</p>
+    <p class="text-ink-soft max-w-2xl mb-10 leading-relaxed">Not slides about what I could do. Working examples, each grounded in public FDA or clinical sources, each showing its evidence.</p>
+    <div class="grid md:grid-cols-3 gap-5">
+
+      <div class="rounded-2xl border border-line p-6 flex flex-col">
+        <p class="eyebrow text-teal mb-1">01 &middot; Builds AI</p>
+        <h3 class="text-lg font-bold text-ink">Claim substantiation engine</h3>
+        <p class="mt-2 text-sm text-ink-soft leading-relaxed flex-1">Checks a promotional or AI-drafted claim against the FDA label and returns a verdict with the exact page, section, and word-for-word quote. I built the engine (open source, 35 passing tests) and a clean, client-ready report.</p>
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+          <a href="sample-report.html" class="text-teal hover:text-teal-dark">See the sample report &rarr;</a>
+          <a href="https://github.com/AIStrategy5/pharma-mlr-claim-verifier-mcp" target="_blank" rel="noopener" class="text-ink-soft hover:text-ink">View the code</a>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-line p-6 flex flex-col">
+        <p class="eyebrow text-teal mb-1">02 &middot; Reads the landscape</p>
+        <h3 class="text-lg font-bold text-ink">Regulatory &amp; competitive intelligence</h3>
+        <p class="mt-2 text-sm text-ink-soft leading-relaxed flex-1">A briefing on one therapeutic area: what changed in the regulatory and competitive landscape, a plain Medical Affairs &ldquo;so-what,&rdquo; and a watch list &mdash; every fact linked to a public source, unverified claims filtered out.</p>
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+          <a href="intelligence-sample.html" class="text-teal hover:text-teal-dark">See a sample issue &rarr;</a>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-line p-6 flex flex-col">
+        <p class="eyebrow text-teal mb-1">03 &middot; Thinks strategically</p>
+        <h3 class="text-lg font-bold text-ink">Medical-education strategy framework</h3>
+        <p class="mt-2 text-sm text-ink-soft leading-relaxed flex-1">An 8-stage decision gate for whether an industry-supported education concept should advance &mdash; starting from what actually changed in the field, not from momentum, and stopping the ones that don't earn their place.</p>
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+          <a href="#strategy" class="text-teal hover:text-teal-dark">See the framework &darr;</a>
+        </div>
+      </div>
+
     </div>
-  </div>
+  </section>
 
   <!-- About -->
   <section id="about" class="wrap py-20">
     <h2 class="text-sm eyebrow text-faint mb-2">About</h2>
     <div class="grid md:grid-cols-2 gap-10 items-start">
       <div class="space-y-3 text-ink-soft leading-relaxed">
-        <p class="eyebrow text-teal mb-1">Why this exists</p>
+        <p class="eyebrow text-teal mb-1">Who I am</p>
         <p>
-          Most AI tools in pharma <em>generate</em> content faster. Almost none <em>check</em> it. The
-          claim that a drug works in a group it was never approved for, or at a dose that isn't on the
-          label, is the kind of error that has to be caught before it reaches a clinician or a payer.
-          This is a small, auditable version of that checking layer: it shows its work &mdash; page,
-          section, verbatim quote &mdash; or it fails the claim.
+          I'm a PharmD, MBA, and licensed pharmacist (RPh) working in pharma Medical Affairs, based in
+          Houston, with hands-on experience in scientific content and MLR/MRC review. I'm drawn to the
+          seam between the science, the strategy, and the tooling &mdash; and I don't wait for someone
+          else to build the tool.
         </p>
       </div>
       <div class="space-y-3 text-ink-soft leading-relaxed">
-        <p class="eyebrow text-teal mb-1">Who builds it</p>
+        <p class="eyebrow text-teal mb-1">How I work</p>
         <p>
-          Built by a PharmD working in pharma Medical Affairs, with hands-on experience in scientific
-          content and MLR/MRC review, focused on grounded, zero-PHI tools that answer from the source
-          document, not a model's guess.
+          I build AI that answers from the source document, not a model's guess &mdash; grounded,
+          auditable, zero-PHI. I care about claims that hold up to the label, education that's genuinely
+          needed, and using AI without loosening the standards Medical Affairs exists to protect.
         </p>
       </div>
     </div>
@@ -249,15 +295,15 @@
 
   <!-- Contact -->
   <footer id="contact" class="wrap py-20">
-    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Let's talk medical strategy.</h2>
-    <p class="mt-3 text-ink-soft max-w-xl">Open to Medical Affairs roles bridging evidence strategy, HEOR/RWE, and compliant AI.</p>
+    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Open to Medical Affairs roles.</h2>
+    <p class="mt-3 text-ink-soft max-w-xl">I'm looking for Medical Affairs roles that bring together scientific rigor, strategy, and applied AI. The fastest ways to reach me:</p>
     <div class="mt-6 flex flex-wrap gap-3">
       <a href="https://www.linkedin.com/in/leen-alyaseen-pharmd-mba-rph-2907a918b/" class="rounded-lg border border-line px-5 py-3 text-sm font-semibold text-ink hover:border-teal hover:text-teal transition">LinkedIn</a>
       <a href="mailto:lalyaseen24@gmail.com" class="rounded-lg border border-line px-5 py-3 text-sm font-semibold text-ink hover:border-teal hover:text-teal transition">Email</a>
       <a href="https://github.com/AIStrategy5/pharma-mlr-claim-verifier-mcp" target="_blank" rel="noopener" class="rounded-lg border border-line px-5 py-3 text-sm font-semibold text-ink hover:border-teal hover:text-teal transition">GitHub</a>
     </div>
     <p class="mt-12 text-xs text-faint border-t border-line pt-6">
-      &copy; <span id="year"></span> Veridica · Built with public-domain FDA data only · Not legal or regulatory advice.
+      &copy; <span id="year"></span> Veridica &middot; grounded AI for Medical Affairs
     </p>
   </footer>
 
