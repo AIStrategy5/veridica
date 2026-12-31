@@ -1,0 +1,149 @@
+{
+  "updated": "2026-12-31T10:15:15.502Z",
+  "window": {
+    "from": "2026-12-24",
+    "to": "2026-12-31"
+  },
+  "source": "ClinicalTrials.gov API v2 · Phase 3 interventional · updated this week",
+  "stats": {
+    "phase3_updated_this_week": 344,
+    "distinct_sponsors_sampled": 50
+  },
+  "items": [
+    {
+      "nct": "NCT07717450",
+      "title": "Rising ctDNA to Tailor Endocrine Therapy Switch in Patients With ER+/HER2- Metastatic Breast Cancer.",
+      "sponsor": "UNICANCER",
+      "status": "RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Metastatic Invasive Breast Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT07717450"
+    },
+    {
+      "nct": "NCT04269902",
+      "title": "Testing Early Treatment for Patients With High-Risk Chronic Lymphocytic Leukemia (CLL) or Small Lymphocytic Leukemia (SLL), EVOLVE CLL/SLL Study",
+      "sponsor": "National Cancer Institute (NCI)",
+      "status": "RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Chronic Lymphocytic Leukemia, Small Lymphocytic Lymphoma",
+      "url": "https://clinicaltrials.gov/study/NCT04269902"
+    },
+    {
+      "nct": "NCT02242942",
+      "title": "Comparison of the Treatments of Obinutuzumab + Venetoclax Versus Obinutuzumab + Chlorambucil in Patients With Chronic Lymphocytic Leukemia",
+      "sponsor": "Hoffmann-La Roche",
+      "status": "COMPLETED",
+      "date": "2026-12-29",
+      "condition": "Lymphocytic Leukemia, Chronic",
+      "url": "https://clinicaltrials.gov/study/NCT02242942"
+    },
+    {
+      "nct": "NCT03793179",
+      "title": "Testing the Timing of Pembrolizumab Alone or With Chemotherapy as First Line Treatment and Maintenance in Non-small Cell Lung Cancer",
+      "sponsor": "National Cancer Institute (NCI)",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Lung Non-Squamous Non-Small Cell Carcinoma, Stage IIIB Lung Cancer AJCC v8",
+      "url": "https://clinicaltrials.gov/study/NCT03793179"
+    },
+    {
+      "nct": "NCT07881757",
+      "title": "A Study to Learn About the Monthly Dosing Study Medicine Called Berobenatide in Adults With Breathing Problems During Sleep and Overweight or Obesity Who Do Not Use a Breathing Machine (PAP) (VESPER-OSA 2)",
+      "sponsor": "Pfizer",
+      "status": "RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Apnea, Sleep Disorders",
+      "url": "https://clinicaltrials.gov/study/NCT07881757"
+    },
+    {
+      "nct": "NCT03244384",
+      "title": "Testing MK-3475 (Pembrolizumab) After Surgery for Localized Muscle-Invasive Bladder Cancer and Locally Advanced Urothelial Cancer",
+      "sponsor": "National Cancer Institute (NCI)",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Localized Renal Pelvis and Ureter Urothelial Carcinoma, Locally Advanced Bladder Urothelial Carcinoma",
+      "url": "https://clinicaltrials.gov/study/NCT03244384"
+    },
+    {
+      "nct": "NCT08017503",
+      "title": "Study to Assess the Efficacy and Safety of Rina-S Plus Pembrolizumab Versus Chemotherapy Plus Pembrolizumab for First-line (1L) Treatment of Participants With Primary Advanced or Recurrent Proficient Mismatch Repair (pMMR) Endometrial Cancer (EC)",
+      "sponsor": "Genmab",
+      "status": "NOT_YET_RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Endometrial Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT08017503"
+    },
+    {
+      "nct": "NCT07444567",
+      "title": "Roll-over Study for Participants Who Have Completed a Previous Clinical Study With Benralizumab (Fasenra) and Benefit From Continued Treatment",
+      "sponsor": "AstraZeneca",
+      "status": "RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Asthma, Eosinophilic Granulomatosis With Polyangiitis (EGPA)",
+      "url": "https://clinicaltrials.gov/study/NCT07444567"
+    },
+    {
+      "nct": "NCT07919678",
+      "title": "A Study to Learn About Study Medicine Called Berobenatide in Adults With Knee Pain and Overweight or Obesity (VESPER-OA 1)",
+      "sponsor": "Pfizer",
+      "status": "RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Obesity, Overweight",
+      "url": "https://clinicaltrials.gov/study/NCT07919678"
+    },
+    {
+      "nct": "NCT03574571",
+      "title": "A Study to Test Radium-223 With Docetaxel in Patients With Prostate Cancer",
+      "sponsor": "Memorial Sloan Kettering Cancer Center",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Prostate Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT03574571"
+    },
+    {
+      "nct": "NCT04082429",
+      "title": "Research Study to Look at How Well the Drug Concizumab Works in Your Body if You Have Haemophilia Without Inhibitors",
+      "sponsor": "Novo Nordisk A/S",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Haemophilia A Without Inhibitors, Haemophilia B Without Inhibitors",
+      "url": "https://clinicaltrials.gov/study/NCT04082429"
+    },
+    {
+      "nct": "NCT07570316",
+      "title": "A Study to Assess Efficacy and Safety of Efgartigimod PH20 SC PFS in Adult Participants With Graves' Disease",
+      "sponsor": "argenx",
+      "status": "RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Graves' Disease, Graves Disease",
+      "url": "https://clinicaltrials.gov/study/NCT07570316"
+    },
+    {
+      "nct": "NCT07400653",
+      "title": "A Study to Learn About the Study Medicine (PF-08653944) in People With Obesity or Overweight and Type 2 Diabetes (T2D)",
+      "sponsor": "Pfizer",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "date": "2026-12-29",
+      "condition": "Obesity, Overweight and/or Obesity",
+      "url": "https://clinicaltrials.gov/study/NCT07400653"
+    },
+    {
+      "nct": "NCT05104866",
+      "title": "A Phase-3, Open-Label, Randomized Study of Dato-DXd Versus Investigator's Choice of Chemotherapy (ICC) in Participants With Inoperable or Metastatic HR-Positive, HER2-Negative Breast Cancer Who Have Been Treated With One or Two Prior Lines of Systemic Chemotherapy (TROPION-Breast01)",
+      "sponsor": "AstraZeneca",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "date": "2026-12-28",
+      "condition": "Breast Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT05104866"
+    },
+    {
+      "nct": "NCT07220083",
+      "title": "A Study to Find Out if BI 764198 Helps Adults and Adolescents With a Kidney Condition Called Focal Segmental Glomerulosclerosis (FSGS)",
+      "sponsor": "Boehringer Ingelheim",
+      "status": "RECRUITING",
+      "date": "2026-12-28",
+      "condition": "Focal Segmental Glomerulosclerosis",
+      "url": "https://clinicaltrials.gov/study/NCT07220083"
+    }
+  ]
+}

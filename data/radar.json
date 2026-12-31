@@ -1,0 +1,22 @@
+{
+  "_note": "CURATED, hand-maintained. FDA approvals, PDUFA dates, and catalysts have no reliable free API, so they are edited by hand — add an item when you hear one, with a real source link. The trial feed (feed.json) is automated weekly.",
+  "updated": "2026-12-31",
+  "items": [
+    {
+      "date": "2026-12-21",
+      "type": "DATA",
+      "title": "Rezdiffra — positive 2-year F4c (compensated cirrhosis) data reported",
+      "detail": "Madrigal reported two-year results in well-compensated MASH cirrhosis; F4 remains outside the current label. MAESTRO-NASH OUTCOMES reads out later.",
+      "source": "Madrigal Pharmaceuticals investor release",
+      "url": "https://ir.madrigalpharma.com/"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "PDUFA",
+      "title": "Add PDUFA dates here as you track them",
+      "detail": "Example slot — replace with a real upcoming FDA decision date and its source when you have one.",
+      "source": "company press / investor relations",
+      "url": "https://www.fda.gov/"
+    }
+  ]
+}
