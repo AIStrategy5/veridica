@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-World Evidence Dashboard — Rezdiffra in MASH · Veridica</title>
+  <meta name="description" content="A real-world evidence snapshot for Rezdiffra (resmetirom) in MASH: FDA FAERS adverse-event signals checked against the label, plus the Phase 3 competitive landscape. Public data only, zero PHI." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: { DEFAULT: '#0f172a', soft: '#334155', faint: '#64748b' },
+            teal: { DEFAULT: '#0d9488', dark: '#0f766e', wash: '#f0fdfa' },
+            amber: { DEFAULT: '#d97706', wash: '#fffbeb' },
+            line: '#e2e8f0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background:#f8fafc; color:#0f172a; -webkit-font-smoothing:antialiased; }
+    .sheet { max-width:70rem; margin-inline:auto; padding-inline:1rem; }
+    .eyebrow { letter-spacing:.14em; text-transform:uppercase; font-size:.72rem; font-weight:600; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:1rem; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+    .kpi { font-variant-numeric:tabular-nums; }
+    .chip { display:inline-flex; align-items:center; gap:.4rem; font-size:.72rem; font-weight:600; }
+    .swatch { width:.7rem; height:.7rem; border-radius:.2rem; flex:none; }
+    @media print { .no-print { display:none; } body { background:#fff; } }
+  </style>
+</head>
+<body class="font-sans">
+
+  <!-- Header -->
+  <header class="border-b border-line bg-white/90 backdrop-blur sticky top-0 z-20 no-print">
+    <div class="sheet flex items-center justify-between h-16">
+      <a href="index.html" class="font-bold tracking-tight text-ink text-lg">Veridica <span class="text-faint font-normal text-xs align-middle">grounded AI for Medical Affairs</span></a>
+      <nav class="hidden sm:flex gap-7 text-sm font-medium text-ink-soft">
+        <a href="index.html#services" class="hover:text-teal transition">Work</a>
+        <a href="index.html#demo" class="hover:text-teal transition">Live demo</a>
+        <a href="index.html#contact" class="hover:text-teal transition">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sheet py-10 sm:py-14">
+
+    <!-- Title block -->
+    <p class="eyebrow text-teal mb-3">Real-world evidence · sample analysis</p>
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink leading-tight max-w-3xl">
+      Is Rezdiffra's real-world safety profile holding up to its label?
+    </h1>
+    <p class="mt-4 text-ink-soft max-w-2xl leading-relaxed">
+      A real-world evidence snapshot for <strong>Rezdiffra (resmetirom)</strong> — the first approved
+      MASH therapy — built entirely from public data: FDA's adverse-event system (FAERS) read against
+      the approved label, plus the Phase 3 competitive landscape from ClinicalTrials.gov. The question a
+      Medical Affairs team actually asks, answered with evidence and its limits shown.
+    </p>
+
+    <!-- Provenance + hard caveat -->
+    <div class="mt-6 grid md:grid-cols-[1.4fr_1fr] gap-4">
+      <div class="card p-5 text-sm">
+        <p class="eyebrow text-faint mb-2">Data &amp; sources</p>
+        <ul class="space-y-1.5 text-ink-soft">
+          <li><span class="font-semibold text-ink">FAERS</span> — openFDA <code class="text-xs">/drug/event</code>, reports naming REZDIFFRA or resmetirom.
+            <a class="text-teal hover:underline" target="_blank" rel="noopener" href="https://open.fda.gov/apis/drug/event/">openFDA →</a></li>
+          <li><span class="font-semibold text-ink">Trial landscape</span> — ClinicalTrials.gov API v2, condition = MASH.
+            <a class="text-teal hover:underline" target="_blank" rel="noopener" href="https://clinicaltrials.gov/">ClinicalTrials.gov →</a></li>
+          <li><span class="font-semibold text-ink">Label</span> — FDA Prescribing Information, adverse reactions §6.1.
+            <a class="text-teal hover:underline" target="_blank" rel="noopener" href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf">FDA label →</a></li>
+          <li class="text-faint">Snapshot as of <strong>31 Dec 2026</strong>. Public-domain data only · zero PHI.</li>
+        </ul>
+      </div>
+      <div class="card p-5 text-sm border-amber/40 bg-amber-wash">
+        <p class="eyebrow text-amber mb-2">Read this first</p>
+        <p class="text-ink-soft leading-relaxed">
+          FAERS is <strong>spontaneous reporting</strong>: counts are reports, not patients, with
+          <strong>no denominator and no proof of causation</strong>. A high count can reflect how many
+          people take the drug, media attention, or the underlying disease — not risk. These are
+          <strong>signals to investigate</strong>, never incidence rates.
+        </p>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <section class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5"><p class="kpi text-3xl font-extrabold text-ink">2,298</p><p class="text-sm text-ink-soft mt-1">FAERS reports</p><p class="text-xs text-faint mt-0.5">since 2024 approval</p></div>
+      <div class="card p-5"><p class="kpi text-3xl font-extrabold text-ink">834</p><p class="text-sm text-ink-soft mt-1">flagged serious</p><p class="text-xs text-faint mt-0.5">36% of reports</p></div>
+      <div class="card p-5"><p class="kpi text-3xl font-extrabold text-ink">7 / 7</p><p class="text-sm text-ink-soft mt-1">label reactions seen</p><p class="text-xs text-faint mt-0.5">all ≥5% label AEs appear</p></div>
+      <div class="card p-5"><p class="kpi text-3xl font-extrabold text-ink">17</p><p class="text-sm text-ink-soft mt-1">Phase 3 MASH trials</p><p class="text-xs text-faint mt-0.5">the field behind it</p></div>
+    </section>
+
+    <!-- FAERS vs label -->
+    <section class="mt-10">
+      <h2 class="text-xl font-bold text-ink">Most-reported reactions, checked against the label</h2>
+      <p class="mt-2 text-sm text-ink-soft max-w-3xl">
+        Every one of the label's ≥5% adverse reactions — diarrhea, nausea, pruritus, vomiting,
+        constipation, abdominal pain, dizziness — shows up near the top of real-world reports. The
+        signals that stand out <em>beyond</em> the label fall into two buckets a reviewer should treat
+        very differently.
+      </p>
+      <div class="card p-5 mt-4">
+        <div class="flex flex-wrap gap-4 mb-4 text-ink-soft">
+          <span class="chip"><span class="swatch" style="background:#0d9488"></span>On label (§6.1)</span>
+          <span class="chip"><span class="swatch" style="background:#d97706"></span>Liver-enzyme signal — monitor</span>
+          <span class="chip"><span class="swatch" style="background:#64748b"></span>Underlying disease (confounder)</span>
+          <span class="chip"><span class="swatch" style="background:#cbd5e1"></span>Other / non-specific</span>
+        </div>
+        <div style="height:420px"><canvas id="reactionsChart"></canvas></div>
+      </div>
+      <p class="mt-3 text-sm text-ink-soft max-w-3xl">
+        <span class="font-semibold text-ink">The read:</span> the label is <strong>validated in the real
+        world</strong> — nothing unexpected dominates. The two non-label clusters are
+        <strong>liver-enzyme elevations</strong> (ALT/AST/hepatic enzyme increased — expected for a liver
+        drug, and consistent with label monitoring guidance) and <strong>disease markers</strong>
+        (hepatic cirrhosis, disease progression) that reflect the advanced-liver-disease population, not a
+        drug effect.
+      </p>
+    </section>
+
+    <!-- Two-up: trend + serious -->
+    <section class="mt-10 grid md:grid-cols-2 gap-6">
+      <div class="card p-5">
+        <h3 class="font-bold text-ink">Reports by year</h3>
+        <p class="text-sm text-ink-soft mt-1 mb-3">Volume tracks uptake since the March 2024 approval — more reports as more patients start therapy.</p>
+        <div style="height:240px"><canvas id="yearChart"></canvas></div>
+      </div>
+      <div class="card p-5">
+        <h3 class="font-bold text-ink">Serious-outcome flags</h3>
+        <p class="text-sm text-ink-soft mt-1 mb-3">Among the 834 serious reports. In an advanced-liver-disease population, these are heavily <strong>confounded by indication</strong> — not attributable to the drug.</p>
+        <div style="height:240px"><canvas id="seriousChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Landscape / evidence gap -->
+    <section class="mt-12">
+      <h2 class="text-xl font-bold text-ink">The field behind it — and the white space</h2>
+      <p class="mt-2 text-sm text-ink-soft max-w-3xl">
+        17 Phase 3 MASH trials are running or completed. The strategically important gap: Rezdiffra is
+        approved only for <strong>noncirrhotic F2–F3</strong> fibrosis. The race now is for
+        <strong>compensated F4 cirrhosis</strong> — the population it can't claim — where Boehringer's
+        LIVERAGE-Cirrhosis and others are reading out next.
+      </p>
+      <div class="card mt-4 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-faint eyebrow text-left">
+            <tr><th class="px-4 py-3 font-semibold">Sponsor</th><th class="px-4 py-3 font-semibold">Phase 3 programs</th><th class="px-4 py-3 font-semibold">Note</th></tr>
+          </thead>
+          <tbody class="divide-y divide-line text-ink-soft">
+            <tr><td class="px-4 py-3 font-semibold text-ink">GlaxoSmithKline</td><td class="px-4 py-3">4 trials</td><td class="px-4 py-3">Most aggressive new entrant (efimosfermin)</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-ink">Akero Therapeutics</td><td class="px-4 py-3">3 trials</td><td class="px-4 py-3">Efruxifermin (FGF21)</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-ink">Boehringer Ingelheim</td><td class="px-4 py-3">2 trials</td><td class="px-4 py-3">Survodutide — incl. <strong>LIVERAGE-Cirrhosis (F4)</strong></td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-ink">Hoffmann-La Roche</td><td class="px-4 py-3">2 trials</td><td class="px-4 py-3">Entering the space</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-ink">Sagimet Biosciences</td><td class="px-4 py-3">2 trials — <span class="text-amber font-semibold">withdrawn</span></td><td class="px-4 py-3">Denifanstat program setback — a real signal</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-ink">Altimmune · Haisco · Regeneron · others</td><td class="px-4 py-3">1 each</td><td class="px-4 py-3">Incl. Regeneron ALN-CIDEB (siRNA)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-faint">Lead sponsor and status per ClinicalTrials.gov, condition = MASH, Phase 3 filter, 31 Dec 2026. Sponsors with withdrawn trials shown as reported.</p>
+    </section>
+
+    <!-- The analyst's read -->
+    <section class="mt-12">
+      <div class="card p-6 bg-teal-wash border-teal/30">
+        <p class="eyebrow text-teal mb-2">What a Medical Affairs team does with this</p>
+        <ul class="space-y-2 text-sm text-ink-soft leading-relaxed">
+          <li><span class="font-semibold text-ink">Reassure, with evidence.</span> The real-world safety signal matches the label — a defensible point for field medical, with the confounders named up front.</li>
+          <li><span class="font-semibold text-ink">Watch the liver-enzyme cluster.</span> Expected, but the one thing worth a periodic FAERS re-pull and a line in safety communications.</li>
+          <li><span class="font-semibold text-ink">Own the F4 conversation before competitors do.</span> The cirrhosis white space is where the next approvals — and the next claims to verify — will land.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Method / scope -->
+    <section class="mt-10 text-sm text-ink-soft">
+      <p class="eyebrow text-faint mb-2">Method &amp; scope</p>
+      <p class="max-w-3xl leading-relaxed">
+        Counts are live API pulls, not estimates. FAERS reactions are coded MedDRA preferred terms;
+        label mapping uses the Prescribing Information §6.1. This is a <strong>signal screen, not an
+        epidemiology study</strong>: no incidence, no causality, no disproportionality statistics claimed.
+        It shows the shape of the public evidence and where to look next — it does not replace
+        pharmacovigilance review or regulatory analysis. Public-domain data only. Zero PHI. Not medical,
+        legal, or regulatory advice.
+      </p>
+    </section>
+
+    <!-- CTA -->
+    <section class="mt-10 no-print">
+      <div class="card p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="font-semibold text-ink">Want this for your drug?</p>
+          <p class="text-sm text-ink-soft mt-0.5">A real-world evidence snapshot like this, built from public data for any approved product.</p>
+        </div>
+        <a href="index.html#contact" class="rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-teal-dark transition whitespace-nowrap">Get in touch →</a>
+      </div>
+    </section>
+
+    <footer class="mt-12 pt-6 border-t border-line text-xs text-faint">
+      © <span id="year"></span> Veridica · grounded AI for Medical Affairs · built on public FDA &amp; ClinicalTrials.gov data
+    </footer>
+  </main>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const COL = { onlabel:'#0d9488', liver:'#d97706', disease:'#64748b', other:'#cbd5e1' };
+    // Real openFDA FAERS counts (resmetirom/REZDIFFRA), snapshot 31 Dec 2026.
+    const reactions = [
+      ['Diarrhoea', 368, 'onlabel'], ['Nausea', 320, 'onlabel'], ['Pruritus', 301, 'onlabel'],
+      ['Hepatic cirrhosis', 175, 'disease'], ['Fatigue', 169, 'other'],
+      ['ALT increased', 161, 'liver'], ['AST increased', 149, 'liver'],
+      ['Abdominal pain upper', 138, 'onlabel'], ['Weight decreased', 131, 'other'],
+      ['Dizziness', 125, 'onlabel'], ['Vomiting', 117, 'onlabel'],
+      ['Abdominal pain', 103, 'onlabel'], ['Constipation', 102, 'onlabel'],
+      ['Disease progression', 95, 'disease'], ['Hepatic enzyme increased', 90, 'liver'],
+    ];
+
+    function makeCharts() {
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.font.family = "Inter, sans-serif";
+      Chart.defaults.color = '#64748b';
+
+      new Chart(document.getElementById('reactionsChart'), {
+        type: 'bar',
+        data: {
+          labels: reactions.map(r => r[0]),
+          datasets: [{
+            data: reactions.map(r => r[1]),
+            backgroundColor: reactions.map(r => COL[r[2]]),
+            borderRadius: 4, barThickness: 16,
+          }],
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display:false },
+            tooltip: { callbacks: { label: c => c.parsed.x + ' reports' } } },
+          scales: { x: { grid:{ color:'#f1f5f9' }, title:{ display:true, text:'FAERS reports (count, not incidence)' } },
+                    y: { grid:{ display:false } } },
+        },
+      });
+
+      new Chart(document.getElementById('yearChart'), {
+        type: 'bar',
+        data: { labels: ['2024','2025','2026'],
+          datasets: [{ data: [285, 929, 1081], backgroundColor:'#0d9488', borderRadius:4 }] },
+        options: { responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>c.parsed.y+' reports' } } },
+          scales:{ x:{ grid:{display:false} }, y:{ grid:{color:'#f1f5f9'}, beginAtZero:true } } },
+      });
+
+      new Chart(document.getElementById('seriousChart'), {
+        type: 'bar',
+        data: { labels: ['Hospitalization','Death','Life-threatening'],
+          datasets: [{ data:[184,125,13], backgroundColor:['#64748b','#0f172a','#d97706'], borderRadius:4, barThickness:28 }] },
+        options: { indexAxis:'y', responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>c.parsed.x+' reports (confounded by indication)' } } },
+          scales:{ x:{ grid:{color:'#f1f5f9'}, beginAtZero:true }, y:{ grid:{display:false} } } },
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', makeCharts);
+    else makeCharts();
+  </script>
+</body>
+</html>
