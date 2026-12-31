@@ -185,6 +185,22 @@
     </div>
   </section>
 
+  <!-- Proof / track record -->
+  <section id="proof" class="border-t border-line bg-slate-50/60">
+    <div class="wrap py-16">
+      <p class="eyebrow text-teal mb-2 reveal">Track record</p>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink max-w-2xl reveal">Not a demo account — a real body of work.</h2>
+      <p class="mt-3 text-ink-soft max-w-2xl reveal">Published, peer-reviewed, and presented at national congresses. The AI on this site is built to the same standard: grounded in sources, every claim checked, nothing overstated.</p>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        <div class="rounded-xl border border-line bg-white p-5 reveal"><p class="tnum text-3xl font-extrabold text-ink">10+</p><p class="text-sm text-ink-soft mt-1">peer-reviewed publications &amp; presentations</p><p class="text-xs text-faint mt-0.5">oncology, hematology, opioid safety, CPD outcomes</p></div>
+        <div class="rounded-xl border border-line bg-white p-5 reveal"><p class="tnum text-3xl font-extrabold text-ink">15+</p><p class="text-sm text-ink-soft mt-1">therapeutic education programs</p><p class="text-xs text-faint mt-0.5">needs assessment → content → outcomes</p></div>
+        <div class="rounded-xl border border-line bg-white p-5 reveal"><p class="tnum text-3xl font-extrabold text-ink">6+</p><p class="text-sm text-ink-soft mt-1">national &amp; international congresses</p><p class="text-xs text-faint mt-0.5">APASL · APhA · ACCP · ACCME · Alliance · EU CME Forum</p></div>
+        <div class="rounded-xl border border-line bg-white p-5 reveal"><p class="tnum text-3xl font-extrabold text-ink">2</p><p class="text-sm text-ink-soft mt-1">national awards, 2026</p><p class="text-xs text-faint mt-0.5">Forty Under 40 · Excellence in Educational Design</p></div>
+      </div>
+      <p class="mt-5 text-sm text-ink-soft reveal">Graduate training in pharmacoeconomics &amp; health outcomes research (MSc in progress), and AI-supported review workflows adopted into standard team practice. <a href="cv.html" class="text-teal font-semibold hover:text-teal-dark">Full history on the CV →</a></p>
+    </div>
+  </section>
+
   <!-- Selected work -->
   <section id="work" class="wrap py-16">
     <p class="eyebrow text-faint mb-2 reveal">What I build</p>
@@ -338,19 +354,35 @@
       const f = []; if(!indText) return f;
       // only when the claim actually asserts an indication / efficacy
       if(!/\b(indicated|approved|effective|proven|treats?|cures?|for the treatment of|used to treat|helps?\s+(?:treat|with))\b/i.test(claim)) return f;
-      const words = (claim.toLowerCase().match(/[a-z][a-z-]{4,}/g) || []).filter(w => !STOP.has(w) && !drugTokens.has(w));
-      const missing = [...new Set(words.filter(w => indText.indexOf(w) === -1 && indText.indexOf(w.replace(/s$/,'')) === -1))];
-      if(missing.length){
-        f.push({code:'indication-not-on-label', detail:'claimed term(s) not in the approved indication: '+missing.slice(0,4).join(', '), category:'possible off-label use — verify', sev:'offlabel', section:'§1 Indications and Usage'});
+      // Each restriction applies to a bounded window after its cue, so on a multi-indication
+      // label one drug's limitation does not tar its other approved uses.
+      const LIMWIN = 220, cues = ['limitations of use','avoid use','not indicated','not recommended','should not be used'];
+      const limRanges = [];
+      for(const cue of cues){ let i = indText.indexOf(cue); while(i !== -1){ limRanges.push([i, i + LIMWIN]); i = indText.indexOf(cue, i + 1); } }
+      const inLim = pos => limRanges.some(r => pos >= r[0] && pos < r[1]);
+      const occurs = (word, wantLim) => { let i = indText.indexOf(word); while(i !== -1){ if(inLim(i) === wantLim) return true; i = indText.indexOf(word, i + 1); } return false; };
+      const words = [...new Set((claim.toLowerCase().match(/[a-z][a-z-]{4,}/g) || []).filter(w => !STOP.has(w) && !drugTokens.has(w)))];
+      const absent = [], restricted = [];
+      for(const w of words){
+        const base = w.replace(/s$/,'');
+        if(occurs(w, false) || occurs(base, false)) continue;                                  // appears in an indicated (non-limitation) context → on-label
+        const restrictedHit = occurs(w, true) || occurs(base, true)
+          || indText.indexOf('non'+base) !== -1 || indText.indexOf('non-'+base) !== -1;        // or the label uses the negated form (e.g. "noncirrhotic")
+        if(restrictedHit) restricted.push(w); else absent.push(w);
       }
+      if(restricted.length) f.push({code:'indication-limitation', detail:'the label restricts use in: '+restricted.slice(0,4).join(', '), category:'off-label use (Limitations of Use)', sev:'offlabel', section:'§1 Indications and Usage'});
+      if(absent.length)     f.push({code:'indication-not-on-label', detail:'claimed term(s) not in the approved indication: '+absent.slice(0,4).join(', '), category:'possible off-label use — verify', sev:'offlabel', section:'§1 Indications and Usage'});
       return f;
     }
 
-    function contraFindings(claim, contraText){
-      const f = []; if(!contraText || /^\s*none\b/.test(contraText)) return f;
-      const terms = [...new Set((contraText.match(/[a-z][a-z-]{5,}/g) || []))].filter(w => !STOP.has(w));
+    const CBOILER = new Set(['contraindications','reactions','reported','including','excipient','excipients','adverse','warnings','precautions','section','patients','following','known','their','which','with']);
+    function contraFindings(claim, contraText, drugTokens){
+      const f = []; if(!contraText) return f;
+      // only when the claim asserts safety/use — merely naming a condition is not a conflict
+      if(!/\b(safe|effective|use|used|using|recommended|indicated|treats?|first-line|preferred|tolerated)\b/i.test(claim)) return f;
+      const terms = [...new Set((contraText.match(/[a-z][a-z-]{5,}/g) || []))].filter(w => !STOP.has(w) && !CBOILER.has(w) && !drugTokens.has(w));
       const hits = [...new Set(terms.filter(t => hasTerm(t, claim)))];
-      if(hits.length) f.push({code:'contraindication-touch', detail:'claim mentions contraindicated term(s): '+hits.slice(0,4).join(', '), category:'contraindication conflict — verify', sev:'offlabel', section:'§4 Contraindications'});
+      if(hits.length) f.push({code:'contraindication-touch', detail:'claim asserts use where the label lists a contraindication: '+hits.slice(0,4).join(', '), category:'contraindication conflict — verify', sev:'offlabel', section:'§4 Contraindications'});
       return f;
     }
 
@@ -451,7 +483,7 @@
           findings = findings.concat(
             doseFindings(claim, label.dose),
             indicationFindings(claim, label.ind, drugTokens),
-            contraFindings(claim, label.contra)
+            contraFindings(claim, label.contra, drugTokens)
           );
           const gen = label.generic && label.generic !== label.brand.toLowerCase() ? ' ('+label.generic+')' : '';
           evidence = [{ s:'Audited live against the current FDA label for '+label.brand+gen+'. Sections read: §1 Indications & Usage, §2 Dosage & Administration, §4 Contraindications.',
