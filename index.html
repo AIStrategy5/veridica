@@ -88,17 +88,20 @@
       <!-- The live checker -->
       <div class="rounded-2xl border border-line shadow-sm p-5 sm:p-6 bg-white">
         <div class="flex items-center justify-between mb-3">
-          <p class="eyebrow text-faint">Live claim checker</p>
-          <span class="text-xs text-faint font-mono">drug: rezdiffra</span>
+          <p class="eyebrow text-faint">Live claim checker · any drug</p>
+          <span id="auditState" class="text-xs text-faint font-mono">ready</span>
         </div>
+        <label for="drugInput" class="sr-only">Drug name</label>
+        <input id="drugInput" type="text" autocomplete="off" spellcheck="false" class="w-full rounded-lg border border-line px-3.5 py-2.5 text-sm text-ink mb-2 focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20" placeholder="Drug — brand or generic (e.g. Rezdiffra, Ozempic, atorvastatin)" />
         <label for="claimInput" class="sr-only">Enter a drug claim</label>
-        <textarea id="claimInput" rows="2" class="w-full resize-none rounded-lg border border-line px-3.5 py-3 text-sm text-ink focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20" placeholder="e.g. Rezdiffra is proven effective in patients with F4 cirrhosis."></textarea>
+        <textarea id="claimInput" rows="2" class="w-full resize-none rounded-lg border border-line px-3.5 py-3 text-sm text-ink focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20" placeholder="e.g. is proven effective in patients with F4 cirrhosis."></textarea>
         <div class="mt-3 flex flex-wrap items-center gap-2">
-          <button id="checkBtn" class="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark transition">Check claim</button>
+          <button id="checkBtn" class="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark transition">Audit claim</button>
           <span class="text-xs text-faint">or try:</span>
-          <button class="chipbtn" data-ex="Rezdiffra is proven effective in patients with F4 cirrhosis.">F4 cirrhosis</button>
-          <button class="chipbtn" data-ex="The recommended dose of Rezdiffra is 120 mg once daily.">120 mg dose</button>
-          <button class="chipbtn" data-ex="Rezdiffra reduces liver fat in noncirrhotic MASH with F2–F3 fibrosis.">on-label</button>
+          <button class="chipbtn" data-drug="Rezdiffra" data-ex="Rezdiffra is proven effective in patients with F4 cirrhosis.">off-label use</button>
+          <button class="chipbtn" data-drug="atorvastatin" data-ex="Atorvastatin 500 mg once daily lowers cholesterol.">wrong dose</button>
+          <button class="chipbtn" data-drug="Ozempic" data-ex="Ozempic is the safest way to lose weight with no side effects.">overclaim</button>
+          <button class="chipbtn" data-drug="Jardiance" data-ex="Jardiance is superior to all other diabetes drugs.">comparative</button>
         </div>
 
         <div id="result" class="checker-result mt-4">
@@ -265,75 +268,102 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    /* ---------- Live claim checker (faithful port of the deterministic layer) ---------- */
-    // Mirrors mlr_verifier/rules.py + verify.py (rules-only path) and drugs.py.
-    const OFFLABEL_TERMS = ['cirrhosis', 'decompensated', 'F4'];       // rezdiffra profile
-    const APPROVED_DOSES = ['80', '100'];                              // label §2.1 (80mg / 100mg)
-    const NEGATIONS = new Set(['without','excluding','except','non','no','not']);
+    /* ---------- Universal live claim auditor ----------
+       Works for ANY drug. Pulls that drug's current FDA label live from openFDA (public FDA
+       data, CORS-enabled) and audits the claim against it: dose, indication, contraindications —
+       plus universal promotional-language checks that need no label. Re-audits continuously as
+       you type. Nothing is sent to a server; the browser talks only to the public FDA API. */
 
-    const EVIDENCE = {
-      population: [
-        { s:"Rezdiffra's approved population is noncirrhotic MASH with F2–F3 fibrosis; cirrhosis (F4) is outside the studied and approved population.",
-          src:'FDA Prescribing Information §1 (accelerated approval; MAESTRO-NASH, F2–F3)',
-          url:'https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf' },
-        { s:'No Phase 3 efficacy evidence supports use in compensated F4 cirrhosis; that population is under active investigation by other sponsors (e.g., Boehringer LIVERAGE-Cirrhosis).',
-          src:'ClinicalTrials.gov API v2, condition=MASH, Phase 3 (snapshot 2026-12-31)',
-          url:'https://clinicaltrials.gov/' },
-      ],
-      dose: [
-        { s:'The approved Rezdiffra dosage is 80 mg once daily (under 100 kg) or 100 mg once daily (100 kg or more). Other doses are not label-supported.',
-          src:'FDA Prescribing Information §2.1 Recommended Dosage',
-          url:'https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/217785s000lbl.pdf' },
-      ],
-    };
-
+    const NEGATIONS = new Set(['without','excluding','except','non','no','not','never','avoid','avoiding']);
     function escapeRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
-    function termFlagged(term, claim){
-      const re = new RegExp('\\b'+escapeRe(term)+'\\b','gi');
-      let m;
-      while((m = re.exec(claim))){
-        const prior = claim.slice(0, m.index).match(/[A-Za-z0-9]+/g);
+    // whole-phrase match that skips a hit immediately preceded by a negation word
+    function hasTerm(term, text){
+      const re = new RegExp('\\b'+escapeRe(term)+'\\b','gi'); let m;
+      while((m = re.exec(text))){
+        const prior = text.slice(0, m.index).match(/[A-Za-z0-9]+/g);
         if(prior && NEGATIONS.has(prior[prior.length-1].toLowerCase())) continue;
         return true;
       }
       return false;
     }
 
-    function precheck(claim){
-      const flags = [];
-      // dose rule
-      const doseRe = /(\d+(?:\.\d+)?)\s*mg/gi;
-      let d;
-      while((d = doseRe.exec(claim))){
-        if(!APPROVED_DOSES.includes(d[1])){
-          flags.push({ code:'dose-not-in-label', detail:d[1]+' mg', category:'unsupported-dose' });
-        }
-      }
-      // population rule
-      for(const term of OFFLABEL_TERMS){
-        if(termFlagged(term, claim)){
-          flags.push({ code:'offlabel-population', detail:term, category:'unapproved-population' });
-        }
-      }
-      return flags;
+    // Universal promotional red flags (drug-independent — classic MLR / OPDP issues)
+    const PROMO = {
+      safety: ['no side effects','zero side effects','without any side effects','completely safe','perfectly safe','totally safe','no risk','zero risk','risk-free','risk free','safe for everyone','well tolerated by everyone'],
+      absolute: ['safest','the best','#1','number one','no. 1','guaranteed','miracle','cure','cures','100% effective','100 percent effective','always works','never fails','instantly'],
+      comparative: ['better than','superior to','more effective than','most effective','outperforms','beats all','works faster than','stronger than','best-in-class','best in class'],
+    };
+    function universalFindings(claim){
+      const f = [];
+      for(const p of PROMO.safety)      if(hasTerm(p, claim)) f.push({code:'safety-overclaim',  detail:'“'+p+'”', category:'absolute safety claim',        sev:'offlabel',   section:'Promotional standards (21 CFR 202.1)'});
+      for(const p of PROMO.absolute)    if(hasTerm(p, claim)) f.push({code:'absolute-claim',    detail:'“'+p+'”', category:'unsubstantiated superlative',   sev:'unsupported',section:'Promotional standards (21 CFR 202.1)'});
+      for(const p of PROMO.comparative) if(hasTerm(p, claim)) f.push({code:'comparative-claim', detail:'“'+p+'”', category:'needs head-to-head evidence',    sev:'unsupported',section:'Promotional standards (21 CFR 202.1)'});
+      return f;
     }
 
-    function verifyClaim(claim){
-      const flags = precheck(claim);
-      const hasPop = flags.some(f => f.category === 'unapproved-population');
-      const hasDose = flags.some(f => f.category === 'unsupported-dose');
-      let verdict, action, confidence, evidence = [], note = '';
-      if(hasPop){
-        verdict='OFF_LABEL_RISK'; action='AUTO-FAIL'; confidence=1.0; evidence=EVIDENCE.population;
-        note='The deterministic population rule fired and overrides everything else.';
-      } else if(hasDose){
-        verdict='UNSUPPORTED'; action='NEEDS_HUMAN_REVIEW'; confidence=1.0; evidence=EVIDENCE.dose;
-        note='The dose in the claim is not the label-approved dose.';
-      } else {
-        verdict='NEEDS REVIEW'; action='NEEDS_HUMAN_REVIEW'; confidence=0.0;
-        note='No deterministic rule fired. The full tool now runs its grounded judge — a model reads only the top label pages (temperature 0) and keeps a verdict only if a verbatim quote on the cited page backs it. That step needs the label PDF and an API key, so it runs server-side, not in this browser demo.';
+    const STOP = new Set(['the','a','an','of','in','for','with','and','or','to','is','are','was','were','be','been','patients','patient','adults','adult','adjunct','use','used','using','treatment','treat','treats','treating','therapy','once','twice','daily','drug','this','that','it','its','as','at','on','by','from','proven','effective','approved','indicated','safe','reduces','improves','lowers','helps','your','their','our','when','who','have','has','who','may','can','will','also','than','other','drugs','medication','medicine','mg','mcg','day','week']);
+
+    function doseFindings(claim, doseText){
+      const f = []; if(!doseText) return f;
+      const re = /(\d+(?:\.\d+)?)\s*(mg|mcg|µg|g|ml|unit|units|iu|%)\b/gi; let m; const seen = new Set();
+      while((m = re.exec(claim))){
+        const num = m[1], unit = m[2].toLowerCase(), key = num+unit;
+        if(seen.has(key)) continue; seen.add(key);
+        if(!(new RegExp('\\b'+escapeRe(num)+'\\b')).test(doseText)){
+          f.push({code:'dose-not-in-label', detail:num+' '+unit+' is not found in the labeled dosing', category:'unsupported dose', sev:'unsupported', section:'§2 Dosage and Administration'});
+        }
       }
-      return { verdict, action, confidence, flags, evidence, note };
+      return f;
+    }
+
+    function indicationFindings(claim, indText, drugTokens){
+      const f = []; if(!indText) return f;
+      // only when the claim actually asserts an indication / efficacy
+      if(!/\b(indicated|approved|effective|proven|treats?|cures?|for the treatment of|used to treat|helps?\s+(?:treat|with))\b/i.test(claim)) return f;
+      const words = (claim.toLowerCase().match(/[a-z][a-z-]{4,}/g) || []).filter(w => !STOP.has(w) && !drugTokens.has(w));
+      const missing = [...new Set(words.filter(w => indText.indexOf(w) === -1 && indText.indexOf(w.replace(/s$/,'')) === -1))];
+      if(missing.length){
+        f.push({code:'indication-not-on-label', detail:'claimed term(s) not in the approved indication: '+missing.slice(0,4).join(', '), category:'possible off-label use — verify', sev:'offlabel', section:'§1 Indications and Usage'});
+      }
+      return f;
+    }
+
+    function contraFindings(claim, contraText){
+      const f = []; if(!contraText || /^\s*none\b/.test(contraText)) return f;
+      const terms = [...new Set((contraText.match(/[a-z][a-z-]{5,}/g) || []))].filter(w => !STOP.has(w));
+      const hits = [...new Set(terms.filter(t => hasTerm(t, claim)))];
+      if(hits.length) f.push({code:'contraindication-touch', detail:'claim mentions contraindicated term(s): '+hits.slice(0,4).join(', '), category:'contraindication conflict — verify', sev:'offlabel', section:'§4 Contraindications'});
+      return f;
+    }
+
+    function synthesize(findings){
+      if(findings.some(f => f.sev === 'offlabel'))    return {verdict:'OFF_LABEL_RISK', action:'AUTO-FAIL'};
+      if(findings.some(f => f.sev === 'unsupported')) return {verdict:'UNSUPPORTED',    action:'NEEDS_HUMAN_REVIEW'};
+      return {verdict:'NEEDS REVIEW', action:'NEEDS_HUMAN_REVIEW'};
+    }
+
+    // live FDA label, cached per drug
+    const labelCache = {};
+    async function getLabel(drug){
+      const key = drug.toLowerCase().trim();
+      if(key in labelCache) return labelCache[key];
+      const qn = encodeURIComponent(key.replace(/"/g,''));
+      const url = 'https://api.fda.gov/drug/label.json?search=(openfda.brand_name:"'+qn+'"+OR+openfda.generic_name:"'+qn+'")&limit=1';
+      try {
+        const r = await fetch(url); const j = await r.json();
+        const rec = j && j.results && j.results[0];
+        if(!rec){ labelCache[key] = null; return null; }
+        const sect = fld => (rec[fld] || []).join(' ').toLowerCase();
+        const of = rec.openfda || {};
+        const out = {
+          brand:   (of.brand_name && of.brand_name[0]) || drug,
+          generic: (of.generic_name && of.generic_name[0]) || '',
+          ind:  sect('indications_and_usage'),
+          dose: sect('dosage_and_administration'),
+          contra: sect('contraindications'),
+        };
+        labelCache[key] = out; return out;
+      } catch(e){ return undefined; }   // undefined = network error (don't cache)
     }
 
     const STYLE = {
@@ -348,7 +378,7 @@
       pill.style.background = st.bg; pill.style.color = st.fg;
       pill.querySelector('.dot').style.background = st.dot;
       document.getElementById('verdictText').textContent = r.verdict;
-      document.getElementById('actionText').textContent = r.action + (r.confidence ? '  ·  confidence ' + r.confidence.toFixed(1) : '');
+      document.getElementById('actionText').textContent = r.action;
 
       const fl = document.getElementById('flagList');
       fl.innerHTML = '';
@@ -356,11 +386,11 @@
         for(const f of r.flags){
           const li = document.createElement('li');
           li.className = 'flex items-start gap-2 text-ink-soft';
-          li.innerHTML = '<span class="text-rose mt-0.5">▸</span><span><span class="font-mono text-xs text-ink">'+f.code+'</span> — '+f.detail+' <span class="text-faint">('+f.category+')</span></span>';
+          li.innerHTML = '<span class="text-rose mt-0.5">▸</span><span><span class="font-mono text-xs text-ink">'+f.code+'</span> — '+f.detail+' <span class="text-faint">('+f.category+' · '+f.section+')</span></span>';
           fl.appendChild(li);
         }
       } else {
-        fl.innerHTML = '<li class="text-faint text-sm">No deterministic flags.</li>';
+        fl.innerHTML = '<li class="text-faint text-sm">No deterministic flags against the label or promotional standards.</li>';
       }
 
       const eb = document.getElementById('evidenceBlock');
@@ -380,18 +410,71 @@
       document.getElementById('result').classList.add('show');
     }
 
-    function runCheck(){
-      const claim = document.getElementById('claimInput').value.trim();
-      if(!claim){ return; }
-      render(verifyClaim(claim));
+    const drugInput = document.getElementById('drugInput');
+    const claimInput = document.getElementById('claimInput');
+    const auditState = document.getElementById('auditState');
+    let auditSeq = 0;
+
+    async function audit(){
+      const seq = ++auditSeq;
+      const claim = claimInput.value.trim();
+      const drug  = drugInput.value.trim();
+      if(!claim){ document.getElementById('result').classList.remove('show'); auditState.textContent = 'ready'; return; }
+
+      let findings = universalFindings(claim);
+      let evidence = [], note = '';
+
+      if(drug){
+        auditState.textContent = 'auditing…';
+        const label = await getLabel(drug);
+        if(seq !== auditSeq) return;                 // a newer keystroke superseded this audit
+        if(label){
+          const drugTokens = new Set((label.brand+' '+label.generic+' '+drug).toLowerCase().split(/[^a-z]+/).filter(Boolean));
+          findings = findings.concat(
+            doseFindings(claim, label.dose),
+            indicationFindings(claim, label.ind, drugTokens),
+            contraFindings(claim, label.contra)
+          );
+          const gen = label.generic && label.generic !== label.brand.toLowerCase() ? ' ('+label.generic+')' : '';
+          evidence = [{ s:'Audited live against the current FDA label for '+label.brand+gen+'. Sections read: §1 Indications & Usage, §2 Dosage & Administration, §4 Contraindications.',
+                        src:'openFDA drug label API · public FDA data',
+                        url:'https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(label.brand) }];
+          auditState.textContent = 'audited · live FDA label';
+        } else if(label === null){
+          note = 'No FDA label found for “'+drug+'”. The promotional-language checks still ran, but there was no label to audit dose, indication, or contraindications against — try the brand or generic name.';
+          auditState.textContent = 'no label found';
+        } else {
+          note = 'Could not reach the FDA label service right now. Promotional-language checks ran; label-based checks were skipped.';
+          auditState.textContent = 'label offline';
+        }
+      } else {
+        note = 'Add a drug name above to audit the claim against its live FDA label (dose, indication, contraindications). The promotional-language checks run without one.';
+        auditState.textContent = 'promo checks only';
+      }
+
+      // dedupe by code + detail
+      const seen = new Set();
+      findings = findings.filter(f => { const k = f.code+f.detail; if(seen.has(k)) return false; seen.add(k); return true; });
+
+      const v = synthesize(findings);
+      if(!note){
+        note = (v.verdict === 'NEEDS REVIEW')
+          ? 'No deterministic flag fired against the label or promotional standards. The full tool then runs its grounded judge server-side — a model reads only the top label pages (temperature 0) and keeps a verdict only when a verbatim quote on the cited page backs it.'
+          : 'Deterministic checks fired against the live FDA label and promotional standards. A human reviewer confirms every verdict before release — the tool triages, it does not approve.';
+      }
+      render({ verdict:v.verdict, action:v.action, flags:findings, evidence, note });
     }
-    document.getElementById('checkBtn').addEventListener('click', runCheck);
-    document.getElementById('claimInput').addEventListener('keydown', e => {
-      if((e.metaKey || e.ctrlKey) && e.key === 'Enter') runCheck();
-    });
+
+    let debounce;
+    function schedule(){ clearTimeout(debounce); debounce = setTimeout(audit, 450); }   // continuous, as you type
+    claimInput.addEventListener('input', schedule);
+    drugInput.addEventListener('input', schedule);
+    document.getElementById('checkBtn').addEventListener('click', audit);
+    claimInput.addEventListener('keydown', e => { if((e.metaKey || e.ctrlKey) && e.key === 'Enter') audit(); });
     document.querySelectorAll('.chipbtn').forEach(b => b.addEventListener('click', () => {
-      document.getElementById('claimInput').value = b.dataset.ex;
-      runCheck();
+      if(b.dataset.drug) drugInput.value = b.dataset.drug;
+      claimInput.value = b.dataset.ex;
+      audit();
     }));
 
     /* ---------- Live FAERS from openFDA ---------- */
