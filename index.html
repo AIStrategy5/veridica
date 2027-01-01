@@ -272,6 +272,25 @@
       }
       if(document.readyState==='complete') start(); else window.addEventListener('load', start);
     })();
+
+    /* ---------- Subtle 3D depth accent: cards lean toward the cursor (readable, transform-only) ---------- */
+    (function(){
+      if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const apply = () => {
+        document.querySelectorAll('#evidence .rounded-xl, #proof .rounded-xl, #work .rounded-2xl, #work .rounded-xl').forEach(c => {
+          if(c.dataset.tilt) return; c.dataset.tilt = '1';
+          c.style.transition = 'transform .25s cubic-bezier(.2,.7,.2,1)';
+          c.style.willChange = 'transform';
+          c.addEventListener('pointermove', e => {
+            const r = c.getBoundingClientRect();
+            const x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5;
+            c.style.transform = 'perspective(720px) rotateY('+(x*5).toFixed(2)+'deg) rotateX('+(-y*5).toFixed(2)+'deg) translateY(-3px)';
+          });
+          c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+        });
+      };
+      if(document.readyState !== 'loading') apply(); else document.addEventListener('DOMContentLoaded', apply);
+    })();
   </script>
 
   <!-- Live RWE strip -->
@@ -618,7 +637,16 @@
       } else {
         eb.classList.add('hidden');
       }
-      document.getElementById('checkerNote').textContent = r.note;
+      const noteEl = document.getElementById('checkerNote');
+      if(r.guidance){
+        const g = r.guidance;
+        noteEl.innerHTML =
+            '<span class="block"><span class="font-semibold text-ink">So what — </span>'+g.soWhat+'</span>'
+          + '<span class="block mt-1.5"><span class="font-semibold text-ink">Now what — </span>'+g.nowWhat+'</span>'
+          + '<span class="block mt-1.5"><span class="font-semibold text-ink">How — </span>'+g.how.join(' ')+'</span>';
+      } else {
+        noteEl.textContent = r.note || '';
+      }
       document.getElementById('result').classList.add('show');
     }
 
@@ -631,6 +659,28 @@
       if(/\b(cost[- ]?effective(ness)?|budget[- ]?impact|value for money|cheaper|economical(ly)?|qaly|icer|cost[- ]?sav(e|ing|ings)?)\b/i.test(claim))
         return [{ code:'ECON_CLAIM', detail:'Economic / cost-effectiveness claim — not supported by the FDA label; needs health-economic evidence (cost-effectiveness or budget-impact analysis, per ISPOR / AMCP methods).', category:'HEOR', section:'value evidence' }];
       return [];
+    }
+    // Turn a verdict into specific, benefit-first guidance: So what · Now what · How
+    function actionable(verdict, findings){
+      const cats = new Set(findings.map(f => f.code));
+      const any = re => [...cats].some(c => re.test(c));
+      let soWhat, nowWhat; const how = [];
+      if(verdict === 'OFF_LABEL_RISK'){
+        soWhat = 'The claim states or implies a use, dose, or patient group the FDA label does not support. Used in promotion, it risks FDA enforcement (Warning / Untitled Letter) and can mislead prescribers.';
+        nowWhat = 'Do not use as written — block and route to MLR.';
+        how.push('Rewrite to stay inside the approved indication, dose, and population, or move the off-label content to a permitted reactive medical-information channel.');
+      } else if(verdict === 'UNSUPPORTED'){
+        soWhat = 'The claim makes a statement the label does not substantiate. Absolute safety claims and unsupported superlatives are among the most common causes of promotional violations.';
+        nowWhat = 'Revise and route to MLR for substantiation before use.';
+        how.push('Remove or qualify the unsupported wording so it matches the label, and cite the specific trial or label section behind any claim you keep.');
+      } else {
+        soWhat = 'No deterministic flag fired against the label or promotional standards.';
+        nowWhat = 'Proceed to the grounded review step — not yet an approval.';
+        how.push('A grounded model (temperature 0) keeps a verdict only when a verbatim label quote supports it; a pharmacist confirms before release.');
+      }
+      if(cats.has('ECON_CLAIM')) how.push('Support the cost-effectiveness / value claim with a health-economic analysis (cost-effectiveness or budget-impact) per ISPOR / AMCP methods — the FDA label cannot substantiate it.');
+      if(any(/comparativ/i)) how.push('Back any comparison with adequate, well-controlled head-to-head evidence; an indirect comparison alone does not substantiate superiority.');
+      return { soWhat, nowWhat, how };
     }
     async function audit(){
       const seq = ++auditSeq;
@@ -682,12 +732,8 @@
       findings = findings.filter(f => { const k = f.code+f.detail; if(seen.has(k)) return false; seen.add(k); return true; });
 
       const v = synthesize(findings);
-      if(!note){
-        note = (v.verdict === 'NEEDS REVIEW')
-          ? 'No deterministic flag fired against the label or promotional standards. The full tool then runs its grounded judge server-side — a model reads only the top label pages (temperature 0) and keeps a verdict only when a verbatim quote on the cited page backs it.'
-          : 'Deterministic checks fired against the live FDA label and promotional standards. A human reviewer confirms every verdict before release — the tool triages, it does not approve.';
-      }
-      render({ verdict:v.verdict, action:v.action, flags:findings, evidence, note });
+      const guidance = note ? null : actionable(v.verdict, findings);
+      render({ verdict:v.verdict, action:v.action, flags:findings, evidence, note, guidance });
     }
 
     let debounce;
