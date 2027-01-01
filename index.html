@@ -120,6 +120,7 @@
           <button class="chipbtn" data-drug="atorvastatin" data-ex="Atorvastatin 500 mg once daily lowers cholesterol.">wrong dose</button>
           <button class="chipbtn" data-drug="Ozempic" data-ex="Ozempic is the safest way to lose weight with no side effects.">overclaim</button>
           <button class="chipbtn" data-drug="Jardiance" data-ex="Jardiance is superior to all other diabetes drugs.">comparative</button>
+          <button class="chipbtn" data-drug="Wegovy" data-ex="Wegovy is more cost-effective than Zepbound for weight loss.">cost-effectiveness · HEOR</button>
         </div>
 
         <div id="result" class="checker-result mt-4">
@@ -156,15 +157,17 @@
     .rwe-floor{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;
       background:linear-gradient(to bottom, transparent, rgba(3,8,14,.82))}
     .rwe-inner{position:relative;z-index:2;text-align:center;padding:72px 24px;margin:0 auto;max-width:72rem}
+    .rwe-inner::before{content:"";position:absolute;inset:-8% -12%;z-index:-1;pointer-events:none;
+      background:radial-gradient(58% 58% at 50% 40%, rgba(5,12,20,.82) 0%, rgba(5,12,20,.6) 42%, rgba(5,12,20,0) 74%)}
     .rwe-eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.34em;font-size:12px;font-weight:600;color:#5eead4;margin:0 0 20px}
-    .rwe-title{font-size:clamp(40px,8vw,88px);line-height:.98;font-weight:800;letter-spacing:-.02em;margin:0;color:#f0fdfa;text-shadow:0 0 42px rgba(45,212,191,.2)}
+    .rwe-title{font-size:clamp(40px,8vw,88px);line-height:.98;font-weight:800;letter-spacing:-.02em;margin:0;color:#f0fdfa;text-shadow:0 2px 22px rgba(3,10,16,.85), 0 0 42px rgba(45,212,191,.18)}
     .rwe-title span{display:inline-block}
-    .rwe-sub{max-width:40rem;margin:22px auto 0;font-size:clamp(15px,1.6vw,18px);line-height:1.6;color:#b2ccc8}
+    .rwe-sub{max-width:40rem;margin:22px auto 0;font-size:clamp(15px,1.6vw,18px);line-height:1.6;color:#dcefec;text-shadow:0 1px 10px rgba(3,10,16,.9)}
     .rwe-cta{display:inline-block;margin:30px 0 0;padding:13px 30px;border-radius:999px;font-weight:700;font-size:15px;color:#04110d;text-decoration:none;
       background:linear-gradient(180deg,#5eead4,#2dd4bf);box-shadow:0 8px 30px rgba(45,212,191,.35),0 0 0 1px rgba(94,234,212,.6);transition:transform .2s,box-shadow .2s}
     .rwe-cta:hover{transform:translateY(-1px);box-shadow:0 12px 42px rgba(45,212,191,.5),0 0 0 1px rgba(94,234,212,.95)}
     .rwe-dials{display:flex;justify-content:center;flex-wrap:wrap;gap:26px;margin:46px 0 0}
-    .rwe-dial{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#8fb3af;font-size:12px;letter-spacing:.02em;transition:color .3s}
+    .rwe-dial{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#cfe7e3;font-size:12px;letter-spacing:.02em;transition:color .3s;text-shadow:0 1px 8px rgba(3,10,16,.95)}
     .rwe-dot{width:13px;height:13px;border-radius:50%;border:1px solid rgba(94,234,212,.55);background:rgba(45,212,191,.15);transition:transform .3s,box-shadow .3s,background .3s}
     .rwe-dial:hover{color:#eafffb}
     .rwe-dial:hover .rwe-dot{transform:scale(1.25);background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.18),0 0 18px rgba(45,212,191,.7)}
@@ -421,7 +424,7 @@
       <span class="text-sm rounded-full bg-teal-wash text-teal-dark border border-teal/20 px-3 py-1.5">HEOR / Real-World Evidence</span>
       <span class="text-sm rounded-full bg-teal-wash text-teal-dark border border-teal/20 px-3 py-1.5">Medical / scientific strategy</span>
     </div>
-    <p class="mt-5 text-ink-soft max-w-xl reveal">Strongest in cardiometabolic &amp; hepatology (MASH/MASLD), and anywhere a team wants AI built in-house, grounded and compliant. Fastest ways to reach me:</p>
+    <p class="mt-5 text-ink-soft max-w-xl reveal">Strongest in cardiometabolic &amp; hepatology (MASH/MASLD), and anywhere a team wants AI built in-house, grounded and compliant. Most of my work is outside oncology and neurology &mdash; and I&rsquo;m open to other therapeutic areas. Fastest ways to reach me:</p>
     <div class="mt-5 flex flex-wrap gap-3 reveal">
       <a href="cv.html" class="rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-teal-dark transition">View / download CV ↗</a>
       <a href="https://www.linkedin.com/in/leen-alyaseen-pharmd-mba-rph-2907a918b/" class="rounded-lg border border-line px-5 py-3 text-sm font-semibold text-ink hover:border-teal hover:text-teal transition">LinkedIn</a>
@@ -554,8 +557,35 @@
       'NEEDS REVIEW':   { bg:'#f1f5f9', fg:'#334155', dot:'#64748b' },
     };
 
+    // Authentic, drug-specific verification sources (search links — always valid)
+    function sourceLinks(drug){
+      const q = encodeURIComponent(drug.replace(/"/g,'').trim());
+      return [
+        { s:'FDA prescribing information (current label)', src:'DailyMed · U.S. National Library of Medicine', url:'https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+q },
+        { s:'FDA approval history, reviews & labeling', src:'Drugs@FDA · FDA', url:'https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=BasicSearch.process&searchTerm='+q },
+        { s:'Registered clinical trials for this drug', src:'ClinicalTrials.gov · NIH', url:'https://clinicaltrials.gov/search?term='+q },
+        { s:'Health-economic value & evidence methods', src:'ISPOR', url:'https://www.ispor.org/heor-resources/good-practices' },
+        { s:'Managed-care / formulary & AMCP dossier standards', src:'AMCP', url:'https://www.amcp.org/resource-center' },
+      ];
+    }
+    function renderSources(drug){
+      document.getElementById('verdictPill').style.display = 'none';
+      document.getElementById('actionText').textContent = '';
+      document.getElementById('flagList').innerHTML = '';
+      const el = document.getElementById('evidenceList'); el.innerHTML = '';
+      document.getElementById('evidenceBlock').classList.remove('hidden');
+      for(const e of sourceLinks(drug)){
+        const li = document.createElement('li');
+        li.innerHTML = '<p>'+e.s+'</p><p class="text-xs text-faint mt-0.5">'+e.src+' · <a class="text-teal hover:underline" target="_blank" rel="noopener" href="'+e.url+'">open →</a></p>';
+        el.appendChild(li);
+      }
+      document.getElementById('checkerNote').textContent = 'Authentic sources for \u201c'+drug+'\u201d. Type a claim above and it is audited live against the FDA label.';
+      document.getElementById('result').classList.add('show');
+    }
+
     function render(r){
       const pill = document.getElementById('verdictPill');
+      pill.style.display = '';
       const st = STYLE[r.verdict] || STYLE['NEEDS REVIEW'];
       pill.style.background = st.bg; pill.style.color = st.fg;
       pill.querySelector('.dot').style.background = st.dot;
@@ -597,13 +627,22 @@
     const auditState = document.getElementById('auditState');
     let auditSeq = 0;
 
+    function econFindings(claim){
+      if(/\b(cost[- ]?effective(ness)?|budget[- ]?impact|value for money|cheaper|economical(ly)?|qaly|icer|cost[- ]?sav(e|ing|ings)?)\b/i.test(claim))
+        return [{ code:'ECON_CLAIM', detail:'Economic / cost-effectiveness claim — not supported by the FDA label; needs health-economic evidence (cost-effectiveness or budget-impact analysis, per ISPOR / AMCP methods).', category:'HEOR', section:'value evidence' }];
+      return [];
+    }
     async function audit(){
       const seq = ++auditSeq;
       const claim = claimInput.value.trim();
       const drug  = drugInput.value.trim();
-      if(!claim){ document.getElementById('result').classList.remove('show'); auditState.textContent = 'ready'; return; }
+      if(!claim){
+        if(drug){ renderSources(drug); auditState.textContent = 'sources ready'; }
+        else { document.getElementById('result').classList.remove('show'); auditState.textContent = 'ready'; }
+        return;
+      }
 
-      let findings = universalFindings(claim);
+      let findings = universalFindings(claim).concat(econFindings(claim));
       let evidence = [], note = '';
 
       if(drug){
@@ -618,9 +657,10 @@
             contraFindings(claim, label.contra, drugTokens)
           );
           const gen = label.generic && label.generic !== label.brand.toLowerCase() ? ' ('+label.generic+')' : '';
-          evidence = [{ s:'Audited live against the current FDA label for '+label.brand+gen+'. Sections read: §1 Indications & Usage, §2 Dosage & Administration, §4 Contraindications.',
+          evidence = [{ s:'Audited live against the current FDA label for '+label.brand+gen+' — §1 Indications, §2 Dosage, §4 Contraindications.',
                         src:'openFDA drug label API · public FDA data',
-                        url:'https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(label.brand) }];
+                        url:'https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(label.brand) }]
+                     .concat(sourceLinks(label.brand).slice(1));   // + Drugs@FDA, ClinicalTrials.gov, ISPOR, AMCP
           auditState.textContent = 'audited · live FDA label';
         } else if(label === null){
           note = 'No FDA label found for “'+drug+'”. The promotional-language checks still ran, but there was no label to audit dose, indication, or contraindications against — try the brand or generic name.';
@@ -633,6 +673,9 @@
         note = 'Add a drug name above to audit the claim against its live FDA label (dose, indication, contraindications). The promotional-language checks run without one.';
         auditState.textContent = 'promo checks only';
       }
+
+      // economic/HEOR claims: surface value-evidence sources even without a drug/label
+      if(findings.some(f => f.code === 'ECON_CLAIM') && !evidence.length){ evidence = sourceLinks(drug || '').slice(3); }
 
       // dedupe by code + detail
       const seen = new Set();
