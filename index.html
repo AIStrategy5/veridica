@@ -154,7 +154,7 @@
         <div class="rounded-xl border border-line bg-white p-5"><p id="faersTotal" class="tnum text-3xl font-extrabold text-ink">—</p><p class="text-sm text-ink-soft mt-1">FAERS reports</p><p id="faersSrc" class="text-xs text-faint mt-0.5">loading…</p></div>
         <div class="rounded-xl border border-line bg-white p-5"><p id="faersTop" class="text-2xl font-extrabold text-ink">—</p><p class="text-sm text-ink-soft mt-1">top reported reaction</p><p class="text-xs text-faint mt-0.5">on the label (§6.1)</p></div>
         <div class="rounded-xl border border-line bg-white p-5"><p class="tnum text-3xl font-extrabold text-ink">7 / 7</p><p class="text-sm text-ink-soft mt-1">label reactions seen</p><p class="text-xs text-faint mt-0.5">real world matches label</p></div>
-        <div class="rounded-xl border border-line bg-white p-5"><p class="tnum text-3xl font-extrabold text-ink">16</p><p class="text-sm text-ink-soft mt-1">Phase 3 MASH trials</p><p class="text-xs text-faint mt-0.5">registered · ClinicalTrials.gov</p></div>
+        <div class="rounded-xl border border-line bg-white p-5"><p id="ctTotal" class="tnum text-3xl font-extrabold text-ink">—</p><p class="text-sm text-ink-soft mt-1">Phase 3 MASH trials</p><p id="ctSrc" class="text-xs text-faint mt-0.5">loading…</p></div>
       </div>
     </div>
   </section>
@@ -554,6 +554,26 @@
         totalEl.textContent = (2298).toLocaleString();
         srcEl.textContent = 'snapshot · 31 Dec 2026';
         topEl.textContent = 'Diarrhoea';
+      });
+    })();
+
+    /* ---------- Live Phase 3 MASH competitive field from ClinicalTrials.gov ---------- */
+    (function loadTrials(){
+      const el = document.getElementById('ctTotal');
+      const src = document.getElementById('ctSrc');
+      // Ongoing Phase 3 MASH programs = recruiting + active + not-yet + enrolling (excludes completed/withdrawn/terminated)
+      const url = 'https://clinicaltrials.gov/api/v2/studies'
+        + '?query.cond=' + encodeURIComponent('metabolic dysfunction-associated steatohepatitis')
+        + '&filter.advanced=' + encodeURIComponent('AREA[Phase]PHASE3')
+        + '&filter.overallStatus=RECRUITING|ACTIVE_NOT_RECRUITING|NOT_YET_RECRUITING|ENROLLING_BY_INVITATION'
+        + '&countTotal=true&pageSize=1&fields=NCTId';
+      fetch(url).then(r => r.json()).then(j => {
+        const n = (typeof j.totalCount === 'number') ? j.totalCount : 17;
+        el.textContent = String(n);
+        src.textContent = 'active · ClinicalTrials.gov';
+      }).catch(() => {
+        el.textContent = '17';
+        src.textContent = 'snapshot · ClinicalTrials.gov';
       });
     })();
 
