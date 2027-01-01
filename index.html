@@ -228,7 +228,7 @@
         const N=1200, pos=new Float32Array(N*3), P=[];
         for(let i=0;i<N;i++){ P.push({a:Math.random()*Math.PI*2, rs:2.75+Math.random()*3.4, z:(Math.random()-0.5)*1.2, t:Math.random(), sp:0.14+Math.random()*0.22}); }
         const pg=new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos,3));
-        const pm=new THREE.PointsMaterial({color:TEAL, size:0.075, transparent:true, opacity:.98, blending:THREE.AdditiveBlending, depthWrite:false});
+        const pm=new THREE.PointsMaterial({color:TEAL, size:0.065, transparent:true, opacity:.88, blending:THREE.AdditiveBlending, depthWrite:false});
         g.add(new THREE.Points(pg,pm));
         // soft volumetric glow behind the reticle (canvas radial texture, additive)
         const gc=document.createElement('canvas'); gc.width=gc.height=128;
@@ -236,10 +236,10 @@
         grd.addColorStop(0,'rgba(94,234,212,0.62)'); grd.addColorStop(0.35,'rgba(45,212,191,0.26)'); grd.addColorStop(1,'rgba(45,212,191,0)');
         gx.fillStyle=grd; gx.fillRect(0,0,128,128);
         const glowTex=new THREE.CanvasTexture(gc);
-        const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x2dd4bf,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
-        glow.scale.set(9.5,9.5,1); scene.add(glow);
-        const glow2=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xccfbf1,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
-        glow2.scale.set(4.4,4.4,1); scene.add(glow2);
+        const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x2dd4bf,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));
+        glow.scale.set(8,8,1); scene.add(glow);
+        const glow2=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xccfbf1,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));
+        glow2.scale.set(3.8,3.8,1); scene.add(glow2);
         const refl=new THREE.Group(); refl.scale.y=-1; refl.position.y=-5.5;
         [[2.6,0.02,.16],[1.68,0.013,.1]].forEach(a=>{ refl.add(new THREE.Mesh(new THREE.TorusGeometry(a[0],a[1],16,120), new THREE.MeshBasicMaterial({color:TEAL,transparent:true,opacity:a[2]}))); });
         scene.add(refl);
@@ -252,9 +252,9 @@
           g.rotation.z = t*0.06;
           const ph = 0.5+0.5*Math.sin(t*2*Math.PI/4);
           bump *= 0.9; const s=(1+0.018*Math.sin(t*2*Math.PI/4))*(1+bump*0.07);
-          ringMain.scale.set(s,s,s); ringMain.material.opacity = 0.8+0.2*ph;
-          glow.material.opacity = 0.6+0.38*ph; glow2.material.opacity = 0.5+0.45*ph + bump*0.3;
-          const gs = 9.5*(1+0.06*Math.sin(t*2*Math.PI/4)); glow.scale.set(gs,gs,1);
+          ringMain.scale.set(s,s,s); ringMain.material.opacity = 0.74+0.18*ph;
+          glow.material.opacity = 0.4+0.26*ph; glow2.material.opacity = 0.34+0.3*ph + bump*0.25;
+          const gs = 8*(1+0.05*Math.sin(t*2*Math.PI/4)); glow.scale.set(gs,gs,1);
           core.scale.setScalar(1+0.3*ph+bump*0.6);
           for(let i=0;i<N;i++){ const p=P[i]; p.t+=p.sp*0.016; if(p.t>1)p.t-=1; const e=1-Math.pow(1-p.t,2.2); const r=p.rs*(1-e); const aa=p.a+t*0.1; pos[i*3]=Math.cos(aa)*r; pos[i*3+1]=Math.sin(aa)*r; pos[i*3+2]=p.z*(1-e); }
           pg.attributes.position.needsUpdate = true;
